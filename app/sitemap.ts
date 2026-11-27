@@ -29,12 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = createPublicClient();
     const { data: events } = await supabase
       .from("events")
-      .select("id, start_date")
+      .select("id, slug, start_date")
       .order("start_date", { ascending: false });
 
     if (events) {
       eventRoutes = events.map((event) => ({
-        url: `${baseUrl}/events/${event.id}`,
+        url: `${baseUrl}/events/${event.slug || event.id}`,
         lastModified: new Date(event.start_date || new Date()),
         changeFrequency: "weekly" as const,
         priority: 0.6,

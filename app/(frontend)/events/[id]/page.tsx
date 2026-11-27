@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Metadata } from "next";
 import { connection } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -12,29 +12,32 @@ type Props = {
 const isUUID = (val: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 
+// Accepts either a slug (canonical) or a legacy UUID
+const eventKey = (val: string) => (isUUID(val) ? "id" : "slug");
+
 export async function generateStaticParams() {
   const supabase = createPublicClient();
-  const { data: events } = await supabase.from("events").select("id");
+  const { data: events } = await supabase.from("events").select("slug");
 
   if (!events || events.length === 0) return [{ id: "dummy-event" }];
 
   return events.map((event) => ({
-    id: event.id.toString(),
+    id: event.slug,
   }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
   const id = resolvedParams.id;
-  
-  if (!id || !isUUID(id)) return { title: "Event Not Found" };
+
+  if (!id) return { title: "Event Not Found" };
 
   const supabase = createPublicClient();
   const { data: event } = await supabase
     .from("events")
     .select("title, description, cover_image")
-    .eq("id", id)
-    .single();
+    .eq(eventKey(id), id)
+    .maybeSingle();
 
   if (!event) return { title: "Event Not Found" };
 
@@ -67,17 +70,22 @@ export default async function EventsPage({ params }: Props) {
   const resolvedParams = await params;
   const id = resolvedParams.id;
 
-  if (!id || !isUUID(id)) notFound();
+  if (!id) notFound();
 
   const supabase = createPublicClient();
   const { data: event, error } = await supabase
     .from("events")
     .select("*")
-    .eq("id", id)
-    .single();
+    .eq(eventKey(id), id)
+    .maybeSingle();
 
   if (error || !event) {
     notFound();
+  }
+
+  // Redirect legacy UUID URLs to the canonical slug URL
+  if (isUUID(id) && event.slug) {
+    redirect(`/events/${event.slug}`);
   }
 
   // Map database row (snake_case) to client properties (camelCase)
