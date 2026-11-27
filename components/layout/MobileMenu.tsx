@@ -27,7 +27,8 @@ const ALL_LINKS = [
   { page: "Gallery", path: "/gallery" },
   { page: "Web Team", path: "/dev-team" },
   // Admin-only for now
-  { page: "Certificate", path: "/certificate", adminOnly: true },
+  // Hidden for now; page still reachable at /certificate. Uncomment to restore.
+  // { page: "Certificate", path: "/certificate", adminOnly: true },
 ];
 
 const MobileMenu = () => {
