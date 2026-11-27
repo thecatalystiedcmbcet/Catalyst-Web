@@ -14,6 +14,8 @@ export interface Member {
   linkedin?: string;
   website?: string;
   username?: string;
+  /** Execom year the profile page is published under: /{profileYear}/{username}. null = no page. */
+  profileYear?: number | null;
   history?: { year: string; title: string }[];
 }
 
@@ -180,6 +182,7 @@ const mapMember = (row: any): Member => ({
   linkedin: row.linkedin ?? undefined,
   website: row.website ?? undefined,
   username: row.username ?? undefined,
+  profileYear: row.profile_year ?? null,
   history: Array.isArray(row.history) ? row.history : [],
 });
 
@@ -622,6 +625,7 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
         linkedin: newMember.linkedin || null,
         website: newMember.website || null,
         username: newMember.username?.trim().toLowerCase() || null,
+        profile_year: newMember.profileYear ?? null,
         history: newMember.history ?? [],
       })
       .select()
@@ -646,6 +650,7 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
         ...(updates.linkedin !== undefined && { linkedin: updates.linkedin || null }),
         ...(updates.website !== undefined && { website: updates.website || null }),
         ...(updates.username !== undefined && { username: updates.username.trim().toLowerCase() || null }),
+        ...(updates.profileYear !== undefined && { profile_year: updates.profileYear }),
         ...(updates.history !== undefined && { history: updates.history }),
       })
       .eq("id", id);
@@ -880,11 +885,18 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
       siteSettings: state.siteSettings ? { ...state.siteSettings, ...updates } : { id: "social_links", instagram_url: "#", linkedin_url: "#", discord_url: "#", youtube_url: "#", ...updates }
     }));
     
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("site_settings")
-      .upsert({ id: "social_links", ...updates });
-      
+      .upsert({ id: "social_links", ...updates, updated_at: new Date().toISOString() })
+      .select();
+
     if (error) throw error;
+    // RLS can reject a write without an error; zero returned rows means nothing was saved
+    if (!data || data.length === 0) {
+      set({ settingsLoaded: false });
+      throw new Error("Settings were not saved (permission denied). Check site_settings RLS policies.");
+    }
+    set({ siteSettings: data[0] as SiteSettings });
   },
 
   // ==========================================

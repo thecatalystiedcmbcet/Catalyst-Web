@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { Metadata } from "next";
 import { connection } from "next/server";
 import NowHappening from "@/components/home/NowHappening";
@@ -79,7 +80,11 @@ interface EventRecord {
 
 /* ---------------- PAST CARD ---------------- */
 const Card2 = ({ event, priority = false }: { event: EventRecord; priority?: boolean }) => (
-  <Link href={`/events/${event.slug || event.id}`} className="block relative rounded-2xl p-[0.5px]">
+  <Link
+    href={`/events/${event.slug || event.id}`}
+    aria-label={`View ${event.title}`}
+    className="group block relative rounded-2xl p-[0.5px] outline-none transition-[transform,box-shadow] duration-300 ease-out motion-safe:hover:-translate-y-1.5 hover:shadow-[0_18px_45px_-12px_rgba(255,255,255,0.28)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-safe:focus-visible:-translate-y-1.5"
+  >
     <div
       className="absolute inset-0 rounded-2xl"
       style={{
@@ -87,7 +92,7 @@ const Card2 = ({ event, priority = false }: { event: EventRecord; priority?: boo
       }}
     />
     <div className="relative rounded-2xl bg-gradient-to-b from-[#1D1D1D] to-[#0B0B0B] text-white overflow-hidden">
-      <div className="relative h-[260px]">
+      <div className="relative h-[260px] overflow-hidden">
         <Image
           src={getValidImageUrl(event.cover_image)}
           alt={event.title}
@@ -95,7 +100,7 @@ const Card2 = ({ event, priority = false }: { event: EventRecord; priority?: boo
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           priority={priority}
           loading={priority ? "eager" : "lazy"}
-          className="object-cover opacity-85"
+          className="object-cover opacity-85 transition-[transform,opacity] duration-500 ease-out motion-safe:group-hover:scale-105 group-hover:opacity-100 motion-safe:group-focus-visible:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
         {event.status === 'cancelled' && (
@@ -103,6 +108,11 @@ const Card2 = ({ event, priority = false }: { event: EventRecord; priority?: boo
             CANCELLED
           </div>
         )}
+        {/* "View event" hint that slides in on hover */}
+        <div className="absolute top-3 left-3 z-20 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-black opacity-0 shadow-md transition-all duration-300 ease-out motion-safe:-translate-y-2 group-hover:opacity-100 motion-safe:group-hover:translate-y-0 group-focus-visible:opacity-100 motion-safe:group-focus-visible:translate-y-0">
+          View Event
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+        </div>
       </div>
       <div className="absolute bottom-0 w-full h-[50px] bg-white text-black flex items-center justify-center font-primary text-sm tracking-wide">
         {formatDateRange(event.start_date, event.end_date)}

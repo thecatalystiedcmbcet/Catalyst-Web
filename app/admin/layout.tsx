@@ -73,6 +73,14 @@ export default function AdminLayout({
     sectionLabel = "Campus Statistics";
   } else if (pathname.includes("/admin/certificates")) {
     sectionLabel = "Certificates";
+  } else if (pathname.includes("/admin/settings")) {
+    sectionLabel = "Global Settings";
+  } else if (pathname.includes("/admin/matrix")) {
+    sectionLabel = "Catalyst Matrix";
+  } else if (pathname.includes("/admin/timeline")) {
+    sectionLabel = "Timeline";
+  } else if (pathname.includes("/admin/pioneers")) {
+    sectionLabel = "Our Pioneers";
   }
 
   return (

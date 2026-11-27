@@ -772,7 +772,7 @@ export default function AdminEventsPage() {
                           rel="noreferrer"
                           className="text-[11px] font-secondary text-white/50 hover:text-white flex items-center gap-1"
                         >
-                          Registration URL
+                          {event.status === "completed" ? "After Diaries URL" : "Registration URL"}
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                       ) : (
@@ -984,13 +984,32 @@ export default function AdminEventsPage() {
 
             {/* Registration URL */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-white/70">Registration Link (Optional)</label>
+              <label className="text-xs font-semibold text-white/70">
+                {watchStatus === "completed"
+                  ? "After Diaries Link (Optional)"
+                  : "Registration / After Diaries Link (Optional)"}
+              </label>
               <Input
                 type="text"
                 placeholder="https://..."
                 {...register("registrationUrl")}
                 className="bg-[#141414] border-white/10 text-white focus:bg-[#141414] focus-visible:bg-[#141414] focus-visible:ring-white/20 focus-visible:border-white/20"
               />
+              <p className="text-[11px] text-white/40 leading-relaxed">
+                {watchStatus === "completed" ? (
+                  <>
+                    This event is <span className="text-white/70 font-semibold">completed</span>, so this link
+                    is used for the <span className="text-white/70 font-semibold">After Diaries</span> button
+                    on the event page. Paste the after-diaries link here, replacing the registration link.
+                  </>
+                ) : (
+                  <>
+                    Used for the <span className="text-white/70 font-semibold">Register Now</span> button while
+                    the event is upcoming. Once the event is completed, replace it with the after-diaries link;
+                    the event page then shows an <span className="text-white/70 font-semibold">After Diaries</span> button.
+                  </>
+                )}
+              </p>
               {errors.registrationUrl && (
                 <p className="text-[11px] text-red-400 font-semibold">{errors.registrationUrl.message}</p>
               )}

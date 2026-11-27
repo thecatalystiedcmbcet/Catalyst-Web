@@ -69,6 +69,8 @@ const memberFormSchema = z.object({
     .regex(/^[a-zA-Z0-9._-]*$/, "Only letters, numbers, dot, dash and underscore")
     .optional(),
   historyText: z.string().optional(),
+  // "" = no public page; otherwise the execom year used in /{year}/{username}
+  profileYear: z.string().optional(),
 });
 
 // "2023-24 | DAVINCI'S COLLECTIVE - TRIBE" per line  <->  [{year,title}]
@@ -82,6 +84,15 @@ const parseHistory = (text?: string) =>
       return { year: year.trim(), title: rest.join("|").trim() };
     })
     .filter((h) => h.year && h.title);
+// Execom years offered in the profile-year picker: first execom year through next year
+const FIRST_PROFILE_YEAR = 2023;
+const profileYearOptions = (current?: number | null) => {
+  const years = new Set<number>();
+  for (let y = new Date().getFullYear() + 1; y >= FIRST_PROFILE_YEAR; y--) years.add(y);
+  if (current) years.add(current);
+  return [...years].sort((a, b) => b - a);
+};
+
 const historyToText = (h?: { year: string; title: string }[]) =>
   (h ?? []).map((x) => `${x.year} | ${x.title}`).join("\n");
 
@@ -132,10 +143,13 @@ export default function AdminMembersPage() {
       website: "",
       username: "",
       historyText: "",
+      profileYear: String(new Date().getFullYear()),
     },
   });
 
   watch("photoUrl");
+  const watchedUsername = watch("username");
+  const watchedYear = watch("profileYear");
 
   // Sync Form when Editing
   useEffect(() => {
@@ -148,10 +162,11 @@ export default function AdminMembersPage() {
         website: editingMember.website || "",
         username: editingMember.username || "",
         historyText: historyToText(editingMember.history),
+        profileYear: editingMember.profileYear ? String(editingMember.profileYear) : "",
       });
       setPreviewUrl(editingMember.photoUrl);
     } else {
-      reset({ name: "", photoUrl: "", instagram: "", linkedin: "", website: "", username: "", historyText: "" });
+      reset({ name: "", photoUrl: "", instagram: "", linkedin: "", website: "", username: "", historyText: "", profileYear: String(new Date().getFullYear()) });
       setPreviewUrl("");
     }
     setUploadProgress(0);
@@ -196,8 +211,12 @@ export default function AdminMembersPage() {
             setIsUploading(false);
           }
 
-          const { historyText, ...rest } = data;
-          const payload = { ...rest, history: parseHistory(historyText) };
+          const { historyText, profileYear, ...rest } = data;
+          const payload = {
+            ...rest,
+            history: parseHistory(historyText),
+            profileYear: profileYear ? Number(profileYear) : null,
+          };
 
           if (editingMember) {
             await updateMember(editingMember.id, { ...payload, photoUrl: finalPhotoUrl, role: editingMember.role });
@@ -587,12 +606,19 @@ export default function AdminMembersPage() {
               </div>
             </div>
 
-            {/* Public profile page: /2026/{username} */}
+            {/* Public profile page: /{year}/{username} */}
             <div className="space-y-3 pt-2 border-t border-white/5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
-                Public profile page (/2026/username)
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                  Public profile page
+                </p>
+                <p className="text-[11px] font-mono text-white/50">
+                  {watchedUsername && watchedYear
+                    ? `/${watchedYear}/${watchedUsername.trim().toLowerCase()}`
+                    : "Not published — set a username and year"}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-white/70">Username</label>
                   <Input type="text" placeholder="sabareesh-pr" {...register("username")} className="bg-[#141414] border-white/10 text-xs text-white focus:bg-[#141414] focus-visible:bg-[#141414] focus-visible:ring-white/20 focus-visible:border-white/20" />
@@ -601,12 +627,26 @@ export default function AdminMembersPage() {
                   )}
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-white/70">Website</label>
-                  <Input type="text" placeholder="https://..." {...register("website")} className="bg-[#141414] border-white/10 text-xs text-white focus:bg-[#141414] focus-visible:bg-[#141414] focus-visible:ring-white/20 focus-visible:border-white/20" />
-                  {errors.website && (
-                    <p className="text-[11px] text-red-400 font-semibold">{errors.website.message}</p>
-                  )}
+                  <label className="text-xs font-semibold text-white/70">Execom year</label>
+                  <select
+                    {...register("profileYear")}
+                    className="h-9 w-full rounded-md bg-[#141414] border border-white/10 px-2 text-xs text-white outline-none focus-visible:border-white/20"
+                  >
+                    <option value="">Not published</option>
+                    {profileYearOptions(editingMember?.profileYear).map((y) => (
+                      <option key={y} value={String(y)}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-white/70">Website</label>
+                <Input type="text" placeholder="https://..." {...register("website")} className="bg-[#141414] border-white/10 text-xs text-white focus:bg-[#141414] focus-visible:bg-[#141414] focus-visible:ring-white/20 focus-visible:border-white/20" />
+                {errors.website && (
+                  <p className="text-[11px] text-red-400 font-semibold">{errors.website.message}</p>
+                )}
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-white/70">

@@ -263,6 +263,20 @@ export default function EventClientPage({ event }: EventClientPageProps) {
 
         {/* Action Registration Button */}
         <div className="pt-4 flex flex-wrap items-center gap-4 justify-start">
+          {event.status === "completed" ? (
+            // Completed events: only the After Diaries button, which opens the
+            // event's link (the registration URL is reused for the after-diaries page)
+            event.registrationUrl && (
+              <a
+                href={event.registrationUrl}
+                className="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 px-5 py-3 rounded-md text-xs font-semibold text-zinc-300 hover:text-white transition-colors"
+              >
+                <Copy className="w-4 h-4" />
+                <span>After Diaries</span>
+              </a>
+            )
+          ) : (
+          <>
           {event.status === "upcoming" ? (
             event.isRegistrationOpen && event.registrationUrl ? (
               <Link
@@ -282,7 +296,7 @@ export default function EventClientPage({ event }: EventClientPageProps) {
             )
           ) : (
             <span className="inline-flex items-center gap-1.5 bg-zinc-900 border border-white/10 text-zinc-500 px-6 py-3.5 rounded-md text-xs font-semibold uppercase tracking-wider">
-              <span>Event Completed</span>
+              <span>{event.status === "ongoing" ? "Happening Now" : "Event Cancelled"}</span>
             </span>
           )}
 
@@ -299,10 +313,12 @@ export default function EventClientPage({ event }: EventClientPageProps) {
             ) : (
               <>
                 <Copy className="w-4 h-4" />
-                <span>{event.registrationUrl ? "After Diaries" : "After Diaries"}</span>
+                <span>Copy Link</span>
               </>
             )}
           </button>
+          </>
+          )}
         </div>
       </section>
 

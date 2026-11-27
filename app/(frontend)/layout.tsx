@@ -29,8 +29,16 @@ async function getSocialLinks(): Promise<SocialLinks> {
       .from("site_settings")
       .select("instagram_url, linkedin_url, discord_url, youtube_url")
       .eq("id", "social_links")
-      .single();
-    return data ?? DEFAULT_SOCIAL_LINKS;
+      .maybeSingle();
+    // Fall back per field so a blank or "#" value never renders a dead link
+    const pick = (v: string | null | undefined, fallback: string) =>
+      v && v.trim() && v.trim() !== "#" ? v.trim() : fallback;
+    return {
+      instagram_url: pick(data?.instagram_url, DEFAULT_SOCIAL_LINKS.instagram_url),
+      linkedin_url: pick(data?.linkedin_url, DEFAULT_SOCIAL_LINKS.linkedin_url),
+      discord_url: pick(data?.discord_url, DEFAULT_SOCIAL_LINKS.discord_url),
+      youtube_url: pick(data?.youtube_url, DEFAULT_SOCIAL_LINKS.youtube_url),
+    };
   } catch {
     return DEFAULT_SOCIAL_LINKS;
   }
