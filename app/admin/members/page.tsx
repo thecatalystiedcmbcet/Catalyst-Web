@@ -63,7 +63,27 @@ const memberFormSchema = z.object({
   photoUrl: z.string().min(1, "A profile photo is required"),
   instagram: z.string().url("Must be a valid Instagram URL").or(z.literal("")).optional(),
   linkedin: z.string().url("Must be a valid LinkedIn URL").or(z.literal("")).optional(),
+  website: z.string().url("Must be a valid URL").or(z.literal("")).optional(),
+  username: z
+    .string()
+    .regex(/^[a-zA-Z0-9._-]*$/, "Only letters, numbers, dot, dash and underscore")
+    .optional(),
+  historyText: z.string().optional(),
 });
+
+// "2023-24 | DAVINCI'S COLLECTIVE - TRIBE" per line  <->  [{year,title}]
+const parseHistory = (text?: string) =>
+  (text ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [year, ...rest] = l.split("|");
+      return { year: year.trim(), title: rest.join("|").trim() };
+    })
+    .filter((h) => h.year && h.title);
+const historyToText = (h?: { year: string; title: string }[]) =>
+  (h ?? []).map((x) => `${x.year} | ${x.title}`).join("\n");
 
 type MemberFormValues = z.infer<typeof memberFormSchema>;
 
@@ -109,6 +129,9 @@ export default function AdminMembersPage() {
       photoUrl: "",
       instagram: "",
       linkedin: "",
+      website: "",
+      username: "",
+      historyText: "",
     },
   });
 
@@ -122,10 +145,13 @@ export default function AdminMembersPage() {
         photoUrl: editingMember.photoUrl,
         instagram: editingMember.instagram || "",
         linkedin: editingMember.linkedin || "",
+        website: editingMember.website || "",
+        username: editingMember.username || "",
+        historyText: historyToText(editingMember.history),
       });
       setPreviewUrl(editingMember.photoUrl);
     } else {
-      reset({ name: "", photoUrl: "", instagram: "", linkedin: "" });
+      reset({ name: "", photoUrl: "", instagram: "", linkedin: "", website: "", username: "", historyText: "" });
       setPreviewUrl("");
     }
     setUploadProgress(0);
@@ -170,11 +196,14 @@ export default function AdminMembersPage() {
             setIsUploading(false);
           }
 
+          const { historyText, ...rest } = data;
+          const payload = { ...rest, history: parseHistory(historyText) };
+
           if (editingMember) {
-            await updateMember(editingMember.id, { ...data, photoUrl: finalPhotoUrl, role: editingMember.role });
+            await updateMember(editingMember.id, { ...payload, photoUrl: finalPhotoUrl, role: editingMember.role });
             toast.success(`Updated details for ${data.name}`);
           } else {
-            await addMember({ ...data, photoUrl: finalPhotoUrl, role: "Member" });
+            await addMember({ ...payload, photoUrl: finalPhotoUrl, role: "Member" });
             toast.success(`Added new member: ${data.name}`);
           }
           setIsFormOpen(false);
@@ -555,6 +584,40 @@ export default function AdminMembersPage() {
                 {errors.linkedin && (
                   <p className="text-[11px] text-red-400 font-semibold">{errors.linkedin.message}</p>
                 )}
+              </div>
+            </div>
+
+            {/* Public profile page: /2026/{username} */}
+            <div className="space-y-3 pt-2 border-t border-white/5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                Public profile page (/2026/username)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-white/70">Username</label>
+                  <Input type="text" placeholder="sabareesh-pr" {...register("username")} className="bg-[#141414] border-white/10 text-xs text-white focus:bg-[#141414] focus-visible:bg-[#141414] focus-visible:ring-white/20 focus-visible:border-white/20" />
+                  {errors.username && (
+                    <p className="text-[11px] text-red-400 font-semibold">{errors.username.message}</p>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-white/70">Website</label>
+                  <Input type="text" placeholder="https://..." {...register("website")} className="bg-[#141414] border-white/10 text-xs text-white focus:bg-[#141414] focus-visible:bg-[#141414] focus-visible:ring-white/20 focus-visible:border-white/20" />
+                  {errors.website && (
+                    <p className="text-[11px] text-red-400 font-semibold">{errors.website.message}</p>
+                  )}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-white/70">
+                  History (one per line: year | title). The last line is shown as the current role.
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder={"2025 | CREATIVE DIRECTOR - TRIBE\n2026 | HEAD OF OPERATIONS - TRIBE"}
+                  {...register("historyText")}
+                  className="w-full rounded-md bg-[#141414] border border-white/10 p-2 text-xs text-white outline-none focus-visible:border-white/20"
+                />
               </div>
             </div>
 

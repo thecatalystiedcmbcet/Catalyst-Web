@@ -12,6 +12,9 @@ export interface Member {
   photoUrl: string;
   instagram?: string;
   linkedin?: string;
+  website?: string;
+  username?: string;
+  history?: { year: string; title: string }[];
 }
 
 export type EventStatus = "upcoming" | "ongoing" | "completed" | "cancelled";
@@ -175,6 +178,9 @@ const mapMember = (row: any): Member => ({
   photoUrl: row.photo_url ?? "",
   instagram: row.instagram ?? undefined,
   linkedin: row.linkedin ?? undefined,
+  website: row.website ?? undefined,
+  username: row.username ?? undefined,
+  history: Array.isArray(row.history) ? row.history : [],
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -614,6 +620,9 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
         photo_url: newMember.photoUrl,
         instagram: newMember.instagram || null,
         linkedin: newMember.linkedin || null,
+        website: newMember.website || null,
+        username: newMember.username?.trim().toLowerCase() || null,
+        history: newMember.history ?? [],
       })
       .select()
       .single();
@@ -635,6 +644,9 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
         ...(updates.photoUrl !== undefined && { photo_url: updates.photoUrl }),
         ...(updates.instagram !== undefined && { instagram: updates.instagram || null }),
         ...(updates.linkedin !== undefined && { linkedin: updates.linkedin || null }),
+        ...(updates.website !== undefined && { website: updates.website || null }),
+        ...(updates.username !== undefined && { username: updates.username.trim().toLowerCase() || null }),
+        ...(updates.history !== undefined && { history: updates.history }),
       })
       .eq("id", id);
     if (error) throw error;
