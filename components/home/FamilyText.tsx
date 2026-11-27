@@ -26,7 +26,7 @@ function FamilyText() {
   }, { scope: container });
 
   return (
-    <section ref={container} className="w-full min-h-[50vh] md:h-screen z-10 flex flex-col items-center justify-center text-center px-6 md:px-4 py-24 md:py-0 mx-auto" style={{ contain: 'layout' }}>
+    <section ref={container} className="w-full min-h-[50vh] md:min-h-[75vh] z-10 flex flex-col items-center justify-center text-center px-6 md:px-4 py-24 md:py-0 mx-auto" style={{ contain: 'layout' }}>
       <span className="font-secondary text-lg sm:text-2xl md:text-3xl lg:text-4xl text-white mb-1 md:mb-2">
         Your life&apos;s best choice
       </span>

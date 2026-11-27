@@ -139,13 +139,13 @@ export default function MuLearnAchievementsClient({
 
     tl.fromTo(
       ".nh-watermark",
-      { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+      { opacity: 0 },
+      { opacity: 1, duration: 1.6, ease: "power2.out" }
     ).fromTo(
       ".nh-title",
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
-      "-=0.6"
+      { y: 70, opacity: 0, filter: "blur(10px)" },
+      { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "expo.out", clearProps: "filter" },
+      "-=1.3"
     );
 
     const hasFeatured = container.current?.querySelector(".mu-ach-featured");
@@ -196,7 +196,7 @@ export default function MuLearnAchievementsClient({
         {currentFeatured && (
           <div className="mu-ach-featured group relative z-10 flex flex-col lg:flex-row w-full bg-[#0a0a0c]/85 rounded-3xl border border-white/5 overflow-hidden shadow-[0_0_50px_rgba(255,255,255,0.01)] hover:shadow-[0_0_60px_rgba(255,255,255,0.04)] hover:border-white/20 transition-all duration-500 cursor-pointer">
             {/* Left Content */}
-            <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 w-full lg:w-[45%] bg-[#0a0a0c]/50 relative overflow-hidden backdrop-blur-sm">
+            <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-10 w-full lg:w-[45%] bg-[#0a0a0c]/50 relative overflow-hidden backdrop-blur-sm">
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-white/5 rounded-full blur-3xl pointer-events-none group-hover:bg-white/10 transition-colors duration-500" />
               <div className="flex flex-col items-start w-full relative z-10">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-white/10 to-white/5 border border-white/15 text-zinc-200 mb-5 shadow-[0_0_15px_rgba(255,255,255,0.03)]">
@@ -220,7 +220,7 @@ export default function MuLearnAchievementsClient({
             </div>
 
             {/* Right Image */}
-            <div className="w-full lg:w-[55%] h-64 sm:h-80 lg:h-auto min-h-[300px] lg:min-h-[400px] relative bg-[#0a0a0c] overflow-hidden">
+            <div className="w-full lg:w-[55%] h-64 sm:h-72 lg:h-auto min-h-[260px] lg:min-h-[340px] relative bg-[#0a0a0c] overflow-hidden">
               <div className="hidden lg:block absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#0a0a0c] via-[#0a0a0c]/85 to-transparent z-10" />
               <div className="lg:hidden absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0a0a0c] to-transparent z-10" />
               <img

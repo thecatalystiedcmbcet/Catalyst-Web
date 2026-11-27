@@ -64,14 +64,14 @@ const NowHappening = () => {
     })
       .fromTo(
         ".nh-watermark",
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+        { opacity: 0 },
+      { opacity: 1, duration: 1.6, ease: "power2.out" }
       )
       .fromTo(
         ".nh-title",
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
-        "-=0.6"
+        { y: 70, opacity: 0, filter: "blur(10px)" },
+      { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "expo.out", clearProps: "filter" },
+      "-=1.3"
       );
   }, { scope: container });
 
@@ -110,14 +110,14 @@ const NowHappening = () => {
 
       {/* Event Card */}
       {isLoading ? (
-        <Skeleton className="nh-card w-full h-[450px] rounded-3xl bg-white/5 border border-white/5" />
+        <Skeleton className="nh-card w-full h-[380px] rounded-3xl bg-white/5 border border-white/5" />
       ) : featuredEvents.length > 0 ? (
         <div 
           className="nh-card group relative z-10 flex flex-col lg:flex-row w-full bg-[#0a0a0c]/85 rounded-3xl border border-white/5 overflow-hidden shadow-[0_0_50px_rgba(255,255,255,0.01)] hover:shadow-[0_0_60px_rgba(255,255,255,0.04)] hover:border-white/20 transition-all duration-500 cursor-pointer"
           onClick={() => router.push(`/events/${currentEvent.slug || currentEvent.id}`)}
         >
           {/* Left Content Column */}
-          <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 w-full lg:w-[45%] bg-[#0a0a0c]/50 relative overflow-hidden backdrop-blur-sm min-h-[350px] lg:min-h-[450px] z-10">
+          <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-10 w-full lg:w-[45%] bg-[#0a0a0c]/50 relative overflow-hidden backdrop-blur-sm min-h-[300px] lg:min-h-[380px] z-10">
             {/* Visual Glow Accent */}
             <div className="absolute -top-24 -left-24 w-48 h-48 bg-white/5 rounded-full blur-3xl pointer-events-none group-hover:bg-white/10 transition-colors duration-500" />
             
@@ -189,7 +189,7 @@ const NowHappening = () => {
           </div>
 
           {/* Right Image Column */}
-          <div className="w-full lg:w-[55%] h-80 sm:h-80 lg:h-auto min-h-[300px] lg:min-h-[450px] relative bg-[#0a0a0c] overflow-hidden z-10">
+          <div className="w-full lg:w-[55%] h-72 sm:h-72 lg:h-auto min-h-[260px] lg:min-h-[380px] relative bg-[#0a0a0c] overflow-hidden z-10">
             {/* Fading gradient edge for smooth blend on desktop */}
             <div className="hidden lg:block absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#0a0a0c] via-[#0a0a0c]/85 to-transparent z-10 pointer-events-none" />
             {/* Fading gradient top for smooth blend on mobile */}

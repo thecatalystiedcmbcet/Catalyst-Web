@@ -1,5 +1,7 @@
 import Navbar from "@/components/layout/Navbar";
 import MobileMenu from "@/components/layout/MobileMenu";
+import ScrollEffects from "@/components/shared/ScrollEffects";
+import BackToTop from "@/components/shared/BackToTop";
 import Footer from "@/components/home/Footer";
 import type { SocialLinks } from "@/components/home/Footer";
 import { StickyBanner } from "@/components/ui/sticky-banner";
@@ -82,6 +84,8 @@ export default async function FrontendLayout({
         }}
       />
 
+      <ScrollEffects />
+
       {/* UI layer */}
       <div className="relative z-10 flex flex-col min-h-screen">
         {/* Navbar must always win */}
@@ -103,7 +107,7 @@ export default async function FrontendLayout({
                         href={event.registration_url || `/events/${event.id}`}
                         target={event.registration_url ? "_blank" : undefined}
                         rel={event.registration_url ? "noopener noreferrer" : undefined}
-                        className="hover:underline font-medium text-black hover:text-black/80 transition-colors"
+                        className="font-medium text-black no-underline hover:text-black/80 transition-colors"
                       >
                         {event.title} – Register Now{cleanDesc ? ` – ${cleanDesc}` : ""}
                       </Link>
@@ -119,6 +123,7 @@ export default async function FrontendLayout({
         {/* Page content */}
         <main className="flex-1">{children}</main>
         <Footer socialLinks={socialLinks} />
+        <BackToTop />
       </div>
     </div>
   );

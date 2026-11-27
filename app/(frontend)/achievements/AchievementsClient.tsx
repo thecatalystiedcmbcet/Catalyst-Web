@@ -10,33 +10,105 @@ import { Button } from "@/components/ui/button";
 
 import { getValidImageUrl } from "@/lib/utils";
 
-// Image fills the card; year + title sit on it. On hover (or tap on touch screens,
-// which have no hover) the image darkens and the full description slides up.
+// Image fills the card; year, title and a 3-line preview of the description sit on it.
+// On hover (mouse) or tap/Enter (touch, keyboard) the image darkens and the description
+// smoothly grows to its full length; it collapses back to the 3-line preview afterwards.
 const Card = ({ year, title, description, image }: { year: string | number, title: string, description: string, image: string }) => {
   const [open, setOpen] = useState(false);
-  // Shared "revealed" variants: real hover on pointer devices, data-open for tap/keyboard
-  const shown = "group-hover:opacity-100 group-data-[open=true]:opacity-100";
+  const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const descWrapRef = useRef<HTMLDivElement>(null);
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const lastPointer = useRef<string>("mouse");
+
+  // Height animation for the description (GSAP gives a smooth, interruptible tween
+  // between the clamped preview height and the real content height).
+  useEffect(() => {
+    const wrap = descWrapRef.current;
+    const p = descRef.current;
+    const card = cardRef.current;
+    const content = contentRef.current;
+    if (!wrap || !p || !card || !content) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduce ? 0 : 0.6;
+
+    // Height of the clamped 3-line preview.
+    const clampedHeight = () => {
+      p.classList.add("line-clamp-3");
+      return p.offsetHeight;
+    };
+
+    if (open) {
+      const from = wrap.offsetHeight;
+      p.classList.remove("line-clamp-3");
+      // Never grow past the card: leave room for year + title + padding.
+      const cs = getComputedStyle(content);
+      const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const others = Array.from(content.children).reduce((sum, el) => {
+        const m = parseFloat(getComputedStyle(el).marginTop) || 0;
+        return sum + m + (el === wrap ? 0 : (el as HTMLElement).offsetHeight);
+      }, 0);
+      const available = card.clientHeight - pad - others;
+      const target = Math.min(p.scrollHeight, Math.max(available, from));
+
+      wrap.style.overflowY = "hidden"; // no scrollbar while animating
+      gsap.fromTo(wrap, { height: from }, {
+        height: target,
+        duration,
+        ease: "power3.inOut",
+        overwrite: true,
+        onComplete: () => {
+          // Only scroll if the full text genuinely doesn't fit the card.
+          if (p.scrollHeight > target + 1) wrap.style.overflowY = "auto";
+        },
+      });
+    } else {
+      wrap.style.overflowY = "hidden";
+      wrap.scrollTop = 0;
+      const from = wrap.offsetHeight;
+      const to = clampedHeight();
+      p.classList.remove("line-clamp-3"); // keep full text visible while it shrinks
+      gsap.fromTo(wrap, { height: from }, {
+        height: to,
+        duration,
+        ease: "power3.inOut",
+        overwrite: true,
+        onComplete: () => {
+          p.classList.add("line-clamp-3"); // restore the "…" once collapsed
+          wrap.style.height = "";
+        },
+      });
+    }
+  }, [open]);
 
   return (
     <div
+      ref={cardRef}
       role="button"
       tabIndex={0}
       aria-expanded={open}
       aria-label={`${title}, ${year}`}
       data-open={open}
-      onClick={() => setOpen((o) => !o)}
+      onPointerDown={(e) => { lastPointer.current = e.pointerType; }}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
+      onClick={() => {
+        // Mouse users already get hover; taps toggle.
+        if (lastPointer.current !== "mouse") setOpen((o) => !o);
+      }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           setOpen((o) => !o);
         }
       }}
-      onMouseLeave={() => setOpen(false)}
-      className="ach-card group relative isolate h-full w-full aspect-[4/3] min-h-[340px] md:aspect-[16/11] cursor-pointer overflow-hidden rounded-3xl border border-white/5 bg-[#0c0c0c] outline-none transition-[border-color,box-shadow] duration-500 hover:border-white/20 hover:shadow-[0_20px_60px_-20px_rgba(255,255,255,0.15)] data-[open=true]:border-white/20 focus-visible:ring-2 focus-visible:ring-white/70"
+      onBlur={() => setOpen(false)}
+      className="ach-card group relative isolate h-full w-full aspect-[4/3] min-h-[340px] md:aspect-[16/11] cursor-pointer overflow-hidden rounded-3xl border border-white/5 bg-[#0c0c0c] outline-none transition-[border-color,box-shadow] duration-500 data-[open=true]:border-white/20 data-[open=true]:shadow-[0_20px_60px_-20px_rgba(255,255,255,0.15)] focus-visible:ring-2 focus-visible:ring-white/70"
     >
       {/* Background image */}
       <Image
-        className="-z-10 object-cover transition-[transform,filter] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-110 motion-safe:group-data-[open=true]:scale-110 group-hover:blur-[2px] group-data-[open=true]:blur-[2px]"
+        className="-z-10 object-cover transition-[filter] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[open=true]:blur-[2px]"
         src={getValidImageUrl(image)}
         alt=""
         fill
@@ -46,36 +118,29 @@ const Card = ({ year, title, description, image }: { year: string | number, titl
       {/* Resting gradient keeps year + title readable */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/45 to-transparent" />
       {/* Darker veil that fades in behind the full description */}
-      <div className={`absolute inset-0 -z-10 bg-black/75 opacity-0 transition-opacity duration-500 ${shown}`} />
+      <div className="absolute inset-0 -z-10 bg-black/75 opacity-0 transition-opacity duration-500 ease-out group-data-[open=true]:opacity-100" />
 
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
-        <div className="flex min-h-0 flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-          <span className="font-primary text-3xl sm:text-4xl text-white drop-shadow-2xl leading-none">
-            {year}
-          </span>
+      <div ref={contentRef} className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
+        <span className="font-primary text-3xl sm:text-4xl text-white drop-shadow-2xl leading-none">
+          {year}
+        </span>
 
-          <h3 className="mt-3 font-secondary text-base sm:text-xl font-semibold text-white leading-snug">
-            {title}
-          </h3>
+        <h3 className="mt-3 font-secondary text-base sm:text-xl font-semibold text-white leading-snug">
+          {title}
+        </h3>
 
-          {/* Height animates 0fr -> 1fr so the description grows open smoothly */}
-          <div className="grid min-h-0 grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grid-rows-[1fr] group-data-[open=true]:grid-rows-[1fr]">
-            <div className="min-h-0 overflow-hidden group-hover:overflow-y-auto group-data-[open=true]:overflow-y-auto [scrollbar-width:thin]">
-              <p
-                className={`pt-3 pr-1 font-secondary text-xs sm:text-sm leading-relaxed text-zinc-200 whitespace-pre-line opacity-0 transition-[opacity,transform] duration-500 delay-100 motion-safe:translate-y-3 motion-safe:group-hover:translate-y-0 motion-safe:group-data-[open=true]:translate-y-0 ${shown}`}
-              >
-                {description}
-              </p>
-            </div>
-          </div>
-
-          {/* Hint that fades out once the description is open */}
-          <span className="mt-3 inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-secondary font-semibold uppercase tracking-[0.2em] text-white/60 transition-opacity duration-300 group-hover:opacity-0 group-data-[open=true]:opacity-0">
-            <span className="hidden [@media(hover:hover)]:inline">Hover</span>
-            <span className="[@media(hover:hover)]:hidden">Tap</span>
-            to read more
-          </span>
+        {/* Description: 3-line preview at rest, full text when open */}
+        <div
+          ref={descWrapRef}
+          className="mt-3 min-h-0 shrink-0 overflow-hidden pr-1 [scrollbar-width:thin]"
+        >
+          <p
+            ref={descRef}
+            className="line-clamp-3 font-secondary text-xs sm:text-sm leading-relaxed text-zinc-300 whitespace-pre-line transition-colors duration-500 group-data-[open=true]:text-zinc-200"
+          >
+            {description}
+          </p>
         </div>
       </div>
     </div>
@@ -158,13 +223,13 @@ export default function AchievementsClient({
 
     tl.fromTo(
       ".nh-watermark",
-      { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+      { opacity: 0 },
+      { opacity: 1, duration: 1.6, ease: "power2.out" }
     ).fromTo(
       ".nh-title",
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
-      "-=0.6"
+      { y: 70, opacity: 0, filter: "blur(10px)" },
+      { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "expo.out", clearProps: "filter" },
+      "-=1.3"
     );
 
     const hasFeatured = container.current?.querySelector(".ach-featured");
@@ -213,7 +278,7 @@ export default function AchievementsClient({
             <div className="ach-featured group relative z-10 flex flex-col lg:flex-row w-full bg-[#0a0a0c]/85 rounded-3xl border border-white/5 overflow-hidden shadow-[0_0_50px_rgba(255,255,255,0.01)] hover:shadow-[0_0_60px_rgba(255,255,255,0.04)] hover:border-white/20 transition-all duration-500 cursor-pointer">
               
               {/* Left Content */}
-              <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-12 w-full lg:w-[45%] bg-[#0a0a0c]/50 relative overflow-hidden backdrop-blur-sm">
+              <div className="flex flex-col items-start justify-center p-6 md:p-8 lg:p-10 w-full lg:w-[45%] bg-[#0a0a0c]/50 relative overflow-hidden backdrop-blur-sm">
                 {/* Visual Glow Accent */}
                 <div className="absolute -top-24 -left-24 w-48 h-48 bg-white/5 rounded-full blur-3xl pointer-events-none group-hover:bg-white/10 transition-colors duration-500" />
                 
@@ -247,7 +312,7 @@ export default function AchievementsClient({
               </div>
 
               {/* Right Image */}
-              <div className="w-full lg:w-[55%] h-80 sm:h-80 lg:h-auto min-h-[300px] lg:min-h-[400px] relative bg-[#0a0a0c] overflow-hidden">
+              <div className="w-full lg:w-[55%] h-72 sm:h-72 lg:h-auto min-h-[260px] lg:min-h-[340px] relative bg-[#0a0a0c] overflow-hidden">
                 {/* Fading gradient edge for smooth blend on desktop */}
                 <div className="hidden lg:block absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#0a0a0c] via-[#0a0a0c]/85 to-transparent z-10" />
                 {/* Fading gradient top for smooth blend on mobile */}

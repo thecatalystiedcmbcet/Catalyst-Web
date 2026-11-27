@@ -182,6 +182,7 @@ export default function EventClientPage({ event }: EventClientPageProps) {
       <section className="relative w-full h-[75vh] md:h-[90vh]">
         {/* Banner cover image with linear gradient mask */}
         <div 
+          data-parallax="0.3"
           className="absolute inset-0 z-0 pointer-events-none"
           style={{
             maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%)",

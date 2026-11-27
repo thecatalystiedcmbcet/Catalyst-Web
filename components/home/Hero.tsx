@@ -25,19 +25,7 @@ const HeroSection = () => {
       repeat: -1,
       ease: "sine.inOut"
     });
-
-    tl.fromTo(
-      ".hero-title",
-      { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, ease: "power3.out" },
-      "-=0.8" // Start slightly before logo finishes
-    );
-    tl.fromTo(
-      ".hero-subtitle",
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, ease: "power3.out" },
-      "-=0.6"
-    );
+    // "CATALYST / MAR BASELIOS IEDC" is intentionally static (no entrance or scroll animation).
   }, { scope: container });
 
   return (

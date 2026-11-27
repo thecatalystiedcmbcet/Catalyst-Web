@@ -108,6 +108,7 @@ const Connect = () => {
 
       {/* Decorative Image */}
       <Image
+        data-parallax="-0.15"
         src="/connect.png"
         alt="Contact illustration"
         width={300}

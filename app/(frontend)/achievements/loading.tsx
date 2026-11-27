@@ -7,7 +7,7 @@ export default function Loading() {
       <div className="w-full px-5 sm:px-10 lg:px-20 pt-40">
         <Skeleton className="w-full h-32 bg-white/5 mb-10" />
 
-        <Skeleton className="h-[400px] w-full rounded-2xl bg-white/5 mb-20" />
+        <Skeleton className="h-[340px] w-full rounded-2xl bg-white/5 mb-20" />
 
         <p className="text-lg tracking-wide text-white/50 font-primary text-center mt-20 mb-8 md:text-left md:text-3xl">
           LOADING ACHIEVEMENTS...

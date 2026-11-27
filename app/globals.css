@@ -122,6 +122,21 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* No horizontal scrollbar: 100vw elements (navbar, hero) and sideways parallax can
+     overflow by a few px. `clip` (not `hidden`) keeps sticky positioning and Lenis working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  /* Hide the page's scrollbar (scrolling still works). Inner scroll boxes keep theirs. */
+  html {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* old Edge */
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge */
+  }
   body {
     @apply bg-background text-foreground;
     /* Prevent text rendering changes during animation */

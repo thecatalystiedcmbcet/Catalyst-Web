@@ -29,23 +29,23 @@ const About = () => {
   }, { scope: container });
 
   return (
-    <section 
-      ref={container} 
-      className="h-screen relative text-white py-16 md:py-24 min-h-[70vh] flex flex-col justify-center mx-5 md:px-9 sm:mx-15"
+    <section
+      ref={container}
+      className="relative text-white min-h-[70vh] md:min-h-screen py-16 md:py-0 flex flex-col justify-center mx-5 md:px-9 sm:mx-15"
       style={{ contain: 'layout' }}
     >
       {/* Background patterns */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute top-[-10%] left-[20%] w-[30rem] h-[30rem] rounded-full bg-white/[0.02]"></div>
-        <div className="absolute bottom-[-10%] right-[10%] w-[25rem] h-[25rem] rounded-full bg-white/[0.02]"></div>
-        <div className="absolute top-[40%] right-[-10%] w-[40rem] h-[40rem] rounded-full bg-white/[0.01]"></div>
+        <div data-parallax="0.4" className="absolute top-[-10%] left-[20%] w-120 h-120 rounded-full bg-white/2"></div>
+        <div data-parallax="-0.25" className="absolute bottom-[-10%] right-[10%] w-100 h-100 rounded-full bg-white/2"></div>
+        <div data-parallax="0.2" className="absolute top-[40%] right-[-10%] w-160 h-160 rounded-full bg-white/1"></div>
       </div>
 
-      <div className="relative z-10 flex flex-col items-start w-full">
-        <h2 className="event-header text-3xl font-primary mt-20 mb-6 md:text-4xl sm:text-4xl font-normal tracking-widest uppercase">
+      <div className="relative z-10 flex flex-col items-center text-center w-full">
+        <h2 className="about-title event-header text-4xl font-primary mb-8 sm:text-5xl md:text-5xl lg:text-6xl font-normal tracking-widest uppercase">
           About Us
         </h2>
-        
+
         <div className="flex flex-col gap-8 w-full">
           <p className="text-base md:text-lg lg:text-lg font-secondary text-white/80 leading-[1.8] about-text ">
             The Innovation and Entrepreneurship Development Centre of Mar Baselios College of Engineering and Technology, Catalyst was inaugurated in the year 2013 with a purpose of inspiring students to become independent engineers by exposing them to the world of Entrepreneurship through Innovation. The Centre aims in sharpening the skills of students, broadening their knowledge base and equipping them with technical and non-technical qualities that an engineer need.
@@ -60,4 +60,3 @@ const About = () => {
 };
 
 export default About;
-

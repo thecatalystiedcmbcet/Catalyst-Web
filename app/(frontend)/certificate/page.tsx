@@ -1,4 +1,6 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import CertificateFormClient from "./CertificateFormClient";
 
 export const metadata: Metadata = {
@@ -7,8 +9,17 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/certificate",
   },
+  // Admin-only for now; keep it out of search results.
+  robots: { index: false, follow: false },
 };
 
-export default function CertificatePage() {
+export default async function CertificatePage() {
+  // Admin-only for now: require a signed-in Supabase (admin) session.
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/admin/login");
+
   return <CertificateFormClient />;
 }

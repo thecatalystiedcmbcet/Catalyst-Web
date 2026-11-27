@@ -79,9 +79,7 @@ export default function Page() {
       <Events />
       <OurPioneers />
       <FamilyText />
-      <div className="mt-16 lg:mt-32 mb-16">
-        <Pioneers />
-      </div>
+      <Pioneers />
       <div className="mb-10 md:mb-20">
         <Connect />
       </div>

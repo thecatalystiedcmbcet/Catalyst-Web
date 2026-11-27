@@ -1,6 +1,10 @@
 "use client";
 import useNavbarStore from "@/app/utils/useNavbarStore";
+import useIsAdmin from "@/app/utils/useIsAdmin";
+import MuLearnLabel from "@/components/layout/MuLearnLabel";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isNavActive } from "@/app/utils/navActive";
 import React, { useEffect, useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 
@@ -9,9 +13,8 @@ import { FaChevronDown } from "react-icons/fa";
 const ALL_LINKS = [
   { page: "Home", path: "/" },
   { page: "Events", path: "/events" },
-  { page: "Catalyst Execom", path: "/execom" },
   { page: "Achievements", path: "/achievements" },
-  { page: "Web Team", path: "/dev-team" },
+  { page: "Catalyst Execom", path: "/execom" },
   {
     page: "µLearn",
     path: "/mulearn",
@@ -19,15 +22,18 @@ const ALL_LINKS = [
       { page: "µLearn Home", path: "/mulearn" },
       { page: "Execom", path: "/mulearn/execom" },
       { page: "Achievements", path: "/mulearn/achievements" },
-      { page: "Campus Snapshot", path: "/campus-snapshot" },
     ]
   },
   { page: "Gallery", path: "/gallery" },
-  { page: "Certificate", path: "/certificate" },
+  { page: "Web Team", path: "/dev-team" },
+  // Admin-only for now
+  { page: "Certificate", path: "/certificate", adminOnly: true },
 ];
 
 const MobileMenu = () => {
-  const links = ALL_LINKS;
+  const isAdmin = useIsAdmin();
+  const pathname = usePathname();
+  const links = ALL_LINKS.filter((link) => !("adminOnly" in link && link.adminOnly) || isAdmin);
   const { isOpen, toggleNavbar } = useNavbarStore();
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
 
@@ -104,7 +110,10 @@ const MobileMenu = () => {
             <Link
               href={link.path}
               onClick={toggleNavbar}
-              className="
+              aria-current={isNavActive(link.path, pathname) ? "page" : undefined}
+              className={`
+                ${isNavActive(link.path, pathname) ? "opacity-100" : "opacity-60"}
+                relative
                 text-4xl
                 text-white
                 font-secondary
@@ -115,9 +124,12 @@ const MobileMenu = () => {
                 duration-300
                 hover:translate-x-4
                 hover:opacity-80
-              "
+              `}
             >
-              {link.page}
+              {isNavActive(link.path, pathname) && (
+                <span aria-hidden className="absolute -left-5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white" />
+              )}
+              {link.page === "µLearn" ? <MuLearnLabel text={link.page} /> : link.page}
             </Link>
 
             {link.subLinks && (
@@ -144,7 +156,8 @@ const MobileMenu = () => {
                   key={subIndex}
                   href={subLink.path}
                   onClick={toggleNavbar}
-                  className="text-2xl text-gray-300 font-secondary font-light tracking-tighter hover:text-white"
+                  aria-current={isNavActive(subLink.path, pathname, true) ? "page" : undefined}
+                  className={`text-2xl font-secondary font-light tracking-tighter hover:text-white ${isNavActive(subLink.path, pathname, true) ? "text-white" : "text-gray-300"}`}
                 >
                   {subLink.page}
                 </Link>

@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Metadata } from "next";
 import { connection } from "next/server";
 import NowHappening from "@/components/home/NowHappening";
@@ -83,7 +83,7 @@ const Card2 = ({ event, priority = false }: { event: EventRecord; priority?: boo
   <Link
     href={`/events/${event.slug || event.id}`}
     aria-label={`View ${event.title}`}
-    className="group block relative rounded-2xl p-[0.5px] outline-none transition-[transform,box-shadow] duration-300 ease-out motion-safe:hover:-translate-y-1.5 hover:shadow-[0_18px_45px_-12px_rgba(255,255,255,0.28)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-safe:focus-visible:-translate-y-1.5"
+    className="group block relative rounded-2xl p-[0.5px] outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
   >
     <div
       className="absolute inset-0 rounded-2xl"
@@ -100,21 +100,31 @@ const Card2 = ({ event, priority = false }: { event: EventRecord; priority?: boo
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           priority={priority}
           loading={priority ? "eager" : "lazy"}
-          className="object-cover opacity-85 transition-[transform,opacity] duration-500 ease-out motion-safe:group-hover:scale-105 group-hover:opacity-100 motion-safe:group-focus-visible:scale-105"
+          className="object-cover opacity-85"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+        {/* Hover / keyboard focus: image darkens and a "View Details" prompt fades in.
+            Same transition runs in reverse when the pointer leaves, so it fades out smoothly. */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 bottom-[50px] z-10 flex items-center justify-center bg-black/0 transition-[background-color] duration-500 ease-out group-hover:bg-black/70 group-focus-visible:bg-black/70"
+        >
+          <span className="flex items-center gap-3 opacity-0 translate-y-3 transition-[opacity,translate] duration-500 ease-out group-hover:opacity-100 group-hover:translate-y-0 group-hover:delay-75 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
+            <span className="font-primary text-sm md:text-base uppercase tracking-[0.2em] text-white">
+              View Details
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-white/10 transition-[background-color,border-color] duration-500 group-hover:border-white group-hover:bg-white">
+              <ArrowRight className="h-4 w-4 text-white transition-[color,translate] duration-500 ease-out -translate-x-1 group-hover:translate-x-0 group-hover:text-black" />
+            </span>
+          </span>
+        </div>
         {event.status === 'cancelled' && (
           <div className="absolute top-3 right-3 bg-gray-500 text-white px-3 py-1 rounded-full text-xs font-bold z-20">
             CANCELLED
           </div>
         )}
-        {/* "View event" hint that slides in on hover */}
-        <div className="absolute top-3 left-3 z-20 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-black opacity-0 shadow-md transition-all duration-300 ease-out motion-safe:-translate-y-2 group-hover:opacity-100 motion-safe:group-hover:translate-y-0 group-focus-visible:opacity-100 motion-safe:group-focus-visible:translate-y-0">
-          View Event
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-        </div>
       </div>
-      <div className="absolute bottom-0 w-full h-[50px] bg-white text-black flex items-center justify-center font-primary text-sm tracking-wide">
+      <div className="absolute bottom-0 z-20 w-full h-[50px] bg-white text-black flex items-center justify-center font-primary text-sm tracking-wide">
         {formatDateRange(event.start_date, event.end_date)}
       </div>
     </div>
@@ -164,10 +174,10 @@ export default async function Events() {
         {/* ONGOING EVENTS SECTION */}
         {ongoingEvents.length > 0 && (
           <>
-            <p className="text-lg tracking-wide text-white font-primary text-center mt-30 mb-5 md:text-left md:text-3xl md:mb-7 md:mt-25">
+            <p data-reveal className="text-lg tracking-wide text-white font-primary text-center mt-30 mb-5 md:text-left md:text-3xl md:mb-7 md:mt-25">
               ONGOING EVENTS
             </p>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
+            <div data-reveal-stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
               {ongoingEvents.map((event, index) => (
                 <Card2 key={`${event.id}-${index}`} event={event} priority={index === 0} />
               ))}
@@ -178,10 +188,10 @@ export default async function Events() {
         {/* UPCOMING EVENTS SECTION */}
         {upcomingEvents.length > 0 && (
           <>
-            <p className="text-lg tracking-wide text-white font-primary text-center mt-20 mb-5 md:text-left md:text-3xl md:mb-7 md:mt-20">
+            <p data-reveal className="text-lg tracking-wide text-white font-primary text-center mt-20 mb-5 md:text-left md:text-3xl md:mb-7 md:mt-20">
               UPCOMING EVENTS
             </p>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
+            <div data-reveal-stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
               {upcomingEvents.map((event, index) => (
                 <Card2 key={`${event.id}-${index}`} event={event} priority={index === 0} />
               ))}
@@ -192,10 +202,10 @@ export default async function Events() {
         {/* COMPLETED EVENTS SECTION */}
         {completedEvents.length > 0 && (
           <>
-            <p className="text-lg tracking-wide text-white font-primary text-center mt-20 mb-5 md:text-left md:text-3xl md:mb-7 md:mt-20">
+            <p data-reveal className="text-lg tracking-wide text-white font-primary text-center mt-20 mb-5 md:text-left md:text-3xl md:mb-7 md:mt-20">
               COMPLETED EVENTS
             </p>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
+            <div data-reveal-stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
               {completedEvents.map((event, index) => (
                 <Card2 key={`${event.id}-${index}`} event={event} priority={index < 3} />
               ))}

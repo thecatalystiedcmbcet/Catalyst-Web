@@ -47,20 +47,27 @@ const Pioneers = () => {
   }, { scope: container });
 
   return (
-    <div ref={container} className="h-full text-white flex flex-col justify-center py-10 lg:py-0 mx-5 md:px-9 sm:mx-15">
-      <div className="team-content flex flex-col items-start  w-full">
-        <h1 className="text-5xl md:text-6xl lg:text-7xl font-primary font-normal mb-10 uppercase tracking-[0.1em] text-white">
+    <div ref={container} className="relative text-white min-h-[70vh] md:min-h-[85vh] py-16 md:py-0 flex flex-col justify-center mx-5 md:px-9 sm:mx-15">
+      {/* Background orbs — mirror of the About Us section, float while scrolling */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+        <div data-parallax="0.4" className="absolute top-[-10%] right-[20%] w-120 h-120 rounded-full bg-white/2"></div>
+        <div data-parallax="-0.25" className="absolute bottom-[-10%] left-[10%] w-100 h-100 rounded-full bg-white/2"></div>
+        <div data-parallax="0.2" className="absolute top-[40%] left-[-10%] w-160 h-160 rounded-full bg-white/1"></div>
+      </div>
+
+      <div className="team-content relative z-10 flex flex-col items-start text-left w-full">
+        <h1 className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-primary font-normal mb-8 uppercase tracking-widest text-white">
           OUR TEAM
         </h1>
         <div className="flex flex-col gap-8 w-full">
-          <p className="text-base md:text-lg lg:text-2xl font-secondary text-white/80 leading-[1.8]">
+          <p className="text-base md:text-lg lg:text-lg font-secondary text-white/80 leading-[1.8] text-justify hyphens-auto">
             Catalyst is more than just a team; it&apos;s a dynamic ecosystem of innovation
             and entrepreneurship. Our team is a passionate group of young minds,
             driven by a shared vision of transforming ideas into reality. We believe
             that every engineer has the potential to be an innovator, and our role is
             to foster that spirit.
           </p>
-          <p className="text-base md:text-lg lg:text-2xl font-secondary text-white/80 leading-[1.8]">
+          <p className="text-base md:text-lg lg:text-lg font-secondary text-white/80 leading-[1.8] text-justify hyphens-auto">
             We operate on the principle of collaborative learning and mutual growth. Our team
             is a melting pot of diverse talents, from technical experts to creative visionaries.
             We work together to create a supportive environment where ideas are nurtured,

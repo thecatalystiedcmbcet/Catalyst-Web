@@ -86,13 +86,13 @@ const ExecomClient: React.FC<ExecomClientProps> = ({ sections }) => {
 
     tl.fromTo(
       ".nh-watermark",
-      { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+      { opacity: 0 },
+      { opacity: 1, duration: 1.6, ease: "power2.out" }
     ).fromTo(
       ".nh-title",
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
-      "-=0.6"
+      { y: 70, opacity: 0, filter: "blur(10px)" },
+      { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "expo.out", clearProps: "filter" },
+      "-=1.3"
     ).fromTo(
       ".execom-card",
       { y: 40, opacity: 0, scale: 0.98 },

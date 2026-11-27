@@ -1,22 +1,25 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isNavActive } from "@/app/utils/navActive";
 import Image from "next/image";
 import { HiOutlineMenuAlt3 } from "react-icons/hi";
 import useNavbarStore from "@/app/utils/useNavbarStore";
+import useIsAdmin from "@/app/utils/useIsAdmin";
+import MuLearnLabel from "@/components/layout/MuLearnLabel";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
 
 
 type SubLink = { page: string; path: string };
-type NavLink = { page: string; path: string; subLinks?: SubLink[] };
+type NavLink = { page: string; path: string; subLinks?: SubLink[]; adminOnly?: boolean };
 
 const ALL_NAV_LINKS: NavLink[] = [
   { page: "Home", path: "/" },
   { page: "Events", path: "/events" },
   { page: "Achievements", path: "/achievements" },
   { page: "Catalyst Execom", path: "/execom" },
-  { page: "Web Team", path: "/dev-team" },
   {
     page: "µLearn",
     path: "/mulearn",
@@ -24,15 +27,18 @@ const ALL_NAV_LINKS: NavLink[] = [
       { page: "µLearn Home", path: "/mulearn" },
       { page: "Execom", path: "/mulearn/execom" },
       { page: "Achievements", path: "/mulearn/achievements" },
-      { page: "Campus Snapshot", path: "/campus-snapshot" },
     ],
   },
   { page: "Gallery", path: "/gallery" },
-  { page: "Certificate", path: "/certificate" },
+  { page: "Web Team", path: "/dev-team" },
+  // Admin-only for now
+  { page: "Certificate", path: "/certificate", adminOnly: true },
 ];
 
 const Navbar = () => {
-  const navLinks = ALL_NAV_LINKS;
+  const isAdmin = useIsAdmin();
+  const pathname = usePathname();
+  const navLinks = ALL_NAV_LINKS.filter((link) => !link.adminOnly || isAdmin);
   const { toggleNavbar } = useNavbarStore();
   const [isVisible, setIsVisible] = useState(true);
   const navRef = useRef<HTMLDivElement>(null);
@@ -78,14 +84,16 @@ const Navbar = () => {
 
       <div className="gap-12 hidden lg:flex">
         {navLinks.map((link, index) => {
+          const active = isNavActive(link.path, pathname);
           return (
             <div key={index} className="relative w-fit group py-2">
               <div className="flex items-center gap-1 cursor-pointer">
                 <Link
-                  className="text-sm font-secondary font-light text-white"
+                  className={`text-sm font-secondary font-light text-white transition-opacity duration-300 ${active ? "opacity-100" : "opacity-70 group-hover:opacity-100"}`}
                   href={link.path}
+                  aria-current={active ? "page" : undefined}
                 >
-                  {link.page}
+                  {link.page === "µLearn" ? <MuLearnLabel text={link.page} /> : link.page}
                 </Link>
                 {link.subLinks && (
                   <svg className="w-4 h-4 text-white transition-transform duration-300 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -93,7 +101,7 @@ const Navbar = () => {
                   </svg>
                 )}
               </div>
-              <div className="scale-0 group-hover:scale-100 transition-transform duration-300 ease-in-out origin-left h-[1px] w-full bg-white mt-1"></div>
+              <div className={`${active ? "scale-100" : "scale-0 group-hover:scale-100"} transition-transform duration-300 ease-in-out origin-left h-[1px] w-full bg-white mt-1`}></div>
 
               {link.subLinks && (
                 <div className="absolute top-full left-0 pt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 transform translate-y-2 group-hover:translate-y-0">
@@ -102,7 +110,8 @@ const Navbar = () => {
                       <Link
                         key={subIndex}
                         href={subLink.path}
-                        className="px-5 py-3 text-sm font-secondary text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
+                        aria-current={isNavActive(subLink.path, pathname, true) ? "page" : undefined}
+                        className={`px-5 py-3 text-sm font-secondary hover:text-white hover:bg-white/10 transition-colors ${isNavActive(subLink.path, pathname, true) ? "text-white bg-white/10" : "text-gray-300"}`}
                       >
                         {subLink.page}
                       </Link>

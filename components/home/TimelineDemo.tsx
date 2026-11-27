@@ -53,7 +53,7 @@ export default function TimelineDemo({ items }: { items: TimelineItem[] }) {
             trigger: containerRef.current,
             start: "top 55%",
             end: "bottom 55%",
-            scrub: 2,
+            scrub: 0.6,
           },
         }
       );
@@ -97,7 +97,7 @@ export default function TimelineDemo({ items }: { items: TimelineItem[] }) {
             trigger: item,
             start: "top 82%",
             end: "top 20%",
-            scrub: 1,
+            scrub: 0.4,
           },
         });
 
@@ -121,7 +121,7 @@ export default function TimelineDemo({ items }: { items: TimelineItem[] }) {
             trigger: item,
             start: "bottom 38%",
             end: "bottom 8%",
-            scrub: 1,
+            scrub: 0.4,
           },
         });
 
@@ -137,7 +137,7 @@ export default function TimelineDemo({ items }: { items: TimelineItem[] }) {
                 trigger: item,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 0.5,
+                scrub: true,
               },
             }
           );
@@ -155,7 +155,7 @@ export default function TimelineDemo({ items }: { items: TimelineItem[] }) {
                 trigger: item,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 1,
+                scrub: 0.4,
               },
             }
           );
