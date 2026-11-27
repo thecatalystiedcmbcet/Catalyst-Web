@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import withBundleAnalyzerInit from '@next/bundle-analyzer';
+import { withBotId } from 'botid/next/config';
 
 const withBundleAnalyzer = withBundleAnalyzerInit({
   enabled: process.env.ANALYZE === 'true',
@@ -62,4 +63,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withBundleAnalyzer(nextConfig);
+export default withBotId(withBundleAnalyzer(nextConfig));

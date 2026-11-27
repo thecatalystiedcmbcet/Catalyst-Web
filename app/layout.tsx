@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 
 import DynamicSmoothScrolling from "@/components/DynamicSmoothScrolling";
@@ -131,6 +133,8 @@ export default function RootLayout({
         <DynamicSmoothScrolling>
           <Suspense fallback={null}>{children}</Suspense>
         </DynamicSmoothScrolling>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

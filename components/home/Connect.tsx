@@ -49,34 +49,16 @@ const Connect = () => {
     };
 
     try {
-      await fetch(
-        "https://discord.com/api/webhooks/1497959545345933345/feiohQ6PS2qSh-K9UKfozwUjMyA7enRnz4qMyCAJ79vmByQCXBVgC1hAJfxJf70Sx-YQ",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            embeds: [
-              {
-                title: "New Contact Submission",
-                color: 5814783,
-                fields: [
-                  { name: "👤 Name", value: data.name, inline: true },
-                  { name: "📧 Email", value: data.email, inline: true },
-                  { name: "📞 Phone", value: data.phone, inline: true },
-                  { name: "📝 Subject", value: data.subject },
-                  { name: "💬 Message", value: data.message },
-                ],
-                timestamp: new Date().toISOString(),
-              },
-            ],
-          }),
-        },
-      );
+      // Sent through our API route (protected by Vercel BotID) so the Discord webhook stays server-side
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`Contact submission failed (${res.status})`);
 
       setShowModal(true); // 👈 trigger modal
-      e.currentTarget.reset(); // optional: clear form
+      target.reset(); // clear form (e.currentTarget is null after an await)
     } catch (err) {
       console.error(err);
       alert("Failed to send");

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useDeferredValue, useTransition, useCallback } from "react";
+import React, { useState, useEffect, useDeferredValue, useTransition, useCallback, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -103,6 +103,7 @@ export default function AdminMembersPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [isPending, startTransition] = useTransition();
+  const submittingRef = useRef(false);
   const [currentPage, setCurrentPage] = useState(1);
 
   // Dialog Controls
@@ -200,7 +201,10 @@ export default function AdminMembersPage() {
   // Submit: upload pending file first, then save member
   const onSubmit = useCallback(
     async (data: MemberFormValues) => {
-      startTransition(async () => {
+      // Await directly (not inside startTransition) so react-hook-form's isSubmitting
+      // stays true until the save finishes; the ref blocks a fast double-click.
+      if (submittingRef.current) return;
+      submittingRef.current = true;
         try {
           let finalPhotoUrl = data.photoUrl;
 
@@ -232,8 +236,9 @@ export default function AdminMembersPage() {
           console.error(err);
           toast.error("Failed to save member. Check console for details.");
           setIsUploading(false);
+        } finally {
+          submittingRef.current = false;
         }
-      });
     },
     [pendingFile, editingMember, uploadFile, updateMember, addMember]
   );

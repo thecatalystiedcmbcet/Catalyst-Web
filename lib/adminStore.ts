@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create, type StoreApi } from "zustand";
 import { supabase } from "./supabaseClient";
 
 // ==========================================
@@ -401,6 +401,47 @@ interface AdminState {
 }
 
 // ==========================================
+// OPTIMISTIC UPDATE HELPERS
+// ==========================================
+
+type SetState = StoreApi<AdminState>["setState"];
+type GetState = StoreApi<AdminState>["getState"];
+type WriteResult = { error: unknown } | { error: unknown }[];
+
+/** Supabase builders resolve with `{ error }` and never reject, so failures must be checked explicitly. */
+function throwIfAnyError(results: { error: unknown }[]) {
+  const failed = results.find((r) => r.error);
+  if (failed) throw failed.error;
+}
+
+/**
+ * Applies `apply` to local state immediately, runs `write`, and restores the
+ * touched state slices if the write fails (either by rejecting or returning `{ error }`).
+ */
+async function optimistic(
+  set: SetState,
+  get: GetState,
+  apply: (state: AdminState) => Partial<AdminState>,
+  write: () => PromiseLike<WriteResult>
+): Promise<void> {
+  const state = get();
+  const patch = apply(state);
+  const snapshot = Object.fromEntries(
+    Object.keys(patch).map((k) => [k, state[k as keyof AdminState]])
+  ) as Partial<AdminState>;
+  set(patch);
+  try {
+    const res = await write();
+    throwIfAnyError(Array.isArray(res) ? res : [res]);
+  } catch (err) {
+    set(snapshot);
+    throw err;
+  }
+}
+
+const normalizeUsername = (u: string) => u.trim().toLowerCase() || undefined;
+
+// ==========================================
 // ZUSTAND STORE
 // ==========================================
 
@@ -636,40 +677,50 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateMember: async (id, updates) => {
-    // Optimistic UI update first
-    set((state) => ({
-      members: state.members.map((m) => (m.id === id ? { ...m, ...updates } : m)),
-    }));
-    const { error } = await supabase
-      .from("members")
-      .update({
-        ...(updates.name !== undefined && { name: updates.name }),
-        ...(updates.role !== undefined && { role: updates.role }),
-        ...(updates.photoUrl !== undefined && { photo_url: updates.photoUrl }),
-        ...(updates.instagram !== undefined && { instagram: updates.instagram || null }),
-        ...(updates.linkedin !== undefined && { linkedin: updates.linkedin || null }),
-        ...(updates.website !== undefined && { website: updates.website || null }),
-        ...(updates.username !== undefined && { username: updates.username.trim().toLowerCase() || null }),
-        ...(updates.profileYear !== undefined && { profile_year: updates.profileYear }),
-        ...(updates.history !== undefined && { history: updates.history }),
-      })
-      .eq("id", id);
-    if (error) throw error;
+    // Keep local state in the same shape the DB stores (username trimmed + lowercased)
+    const local =
+      updates.username !== undefined
+        ? { ...updates, username: normalizeUsername(updates.username) }
+        : updates;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        members: state.members.map((m) => (m.id === id ? { ...m, ...local } : m)),
+      }),
+      () =>
+        supabase
+          .from("members")
+          .update({
+            ...(updates.name !== undefined && { name: updates.name }),
+            ...(updates.role !== undefined && { role: updates.role }),
+            ...(updates.photoUrl !== undefined && { photo_url: updates.photoUrl }),
+            ...(updates.instagram !== undefined && { instagram: updates.instagram || null }),
+            ...(updates.linkedin !== undefined && { linkedin: updates.linkedin || null }),
+            ...(updates.website !== undefined && { website: updates.website || null }),
+            ...(updates.username !== undefined && { username: local.username ?? null }),
+            ...(updates.profileYear !== undefined && { profile_year: updates.profileYear }),
+            ...(updates.history !== undefined && { history: updates.history }),
+          })
+          .eq("id", id)
+    );
   },
 
   deleteMember: async (id) => {
-    // Optimistic local update
-    set((state) => ({
-      members: state.members.filter((m) => m.id !== id),
-      // Clean dangling execom refs locally — DB handles cascade deletion
-      execomSections: state.execomSections.map((sec) => ({
-        ...sec,
-        members: sec.members.filter((sm) => sm.id !== id),
-      })),
-    }));
-    // ON DELETE CASCADE in the DB handles execom_members rows automatically
-    const { error } = await supabase.from("members").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        members: state.members.filter((m) => m.id !== id),
+        // Clean dangling execom refs locally — DB handles cascade deletion
+        execomSections: state.execomSections.map((sec) => ({
+          ...sec,
+          members: sec.members.filter((sm) => sm.id !== id),
+        })),
+      }),
+      // ON DELETE CASCADE in the DB handles execom_members rows automatically
+      () => supabase.from("members").delete().eq("id", id)
+    );
   },
 
   // ==========================================
@@ -699,11 +750,13 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateEvent: async (id, updates) => {
-    // Optimistic UI update
-    set((state) => ({
-      events: state.events.map((e) => (e.id === id ? { ...e, ...updates } : e)),
-    }));
-    const { error } = await supabase
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        events: state.events.map((e) => (e.id === id ? { ...e, ...updates } : e)),
+      }),
+      () => supabase
       .from("events")
       .update({
         ...(updates.title !== undefined && { title: updates.title }),
@@ -720,27 +773,30 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
         ...(updates.isFeatured !== undefined && { is_featured: updates.isFeatured }),
         ...(updates.isRegistrationOpen !== undefined && { is_registration_open: updates.isRegistrationOpen }),
       })
-      .eq("id", id);
-    if (error) throw error;
+      .eq("id", id)
+    );
   },
 
   deleteEvent: async (id) => {
-    set((state) => ({ events: state.events.filter((e) => e.id !== id) }));
-    const { error } = await supabase.from("events").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({ events: state.events.filter((e) => e.id !== id) }),
+      () => supabase.from("events").delete().eq("id", id)
+    );
   },
 
   reorderEventImages: async (eventId, newImages) => {
-    set((state) => ({
-      events: state.events.map((e) =>
-        e.id === eventId ? { ...e, relatedImages: newImages } : e
-      ),
-    }));
-    const { error } = await supabase
-      .from("events")
-      .update({ related_images: newImages })
-      .eq("id", eventId);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        events: state.events.map((e) =>
+          e.id === eventId ? { ...e, relatedImages: newImages } : e
+        ),
+      }),
+      () => supabase.from("events").update({ related_images: newImages }).eq("id", eventId)
+    );
   },
 
   // ==========================================
@@ -771,27 +827,34 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateAchievement: async (id, updates) => {
-    set((state) => ({
-      achievements: state.achievements.map((a) => (a.id === id ? { ...a, ...updates } : a)),
-    }));
-    const { error } = await supabase
-      .from("achievements")
-      .update({
-        ...(updates.title !== undefined && { title: updates.title }),
-        ...(updates.image !== undefined && { image: updates.image }),
-        ...(updates.description !== undefined && { description: updates.description }),
-        ...(updates.date !== undefined && { date: updates.date }),
-        ...(updates.organisation !== undefined && { organisation: updates.organisation }),
-        ...(updates.isFeatured !== undefined && { is_featured: updates.isFeatured }),
-      })
-      .eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        achievements: state.achievements.map((a) => (a.id === id ? { ...a, ...updates } : a)),
+      }),
+      () =>
+        supabase
+          .from("achievements")
+          .update({
+            ...(updates.title !== undefined && { title: updates.title }),
+            ...(updates.image !== undefined && { image: updates.image }),
+            ...(updates.description !== undefined && { description: updates.description }),
+            ...(updates.date !== undefined && { date: updates.date }),
+            ...(updates.organisation !== undefined && { organisation: updates.organisation }),
+            ...(updates.isFeatured !== undefined && { is_featured: updates.isFeatured }),
+          })
+          .eq("id", id)
+    );
   },
 
   deleteAchievement: async (id) => {
-    set((state) => ({ achievements: state.achievements.filter((a) => a.id !== id) }));
-    const { error } = await supabase.from("achievements").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({ achievements: state.achievements.filter((a) => a.id !== id) }),
+      () => supabase.from("achievements").delete().eq("id", id)
+    );
   },
 
   addOrganisation: (org) => {
@@ -833,46 +896,48 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateExecomSectionTitle: async (id, title, bgWhite, cols, size) => {
-    set((state) => ({
-      execomSections: state.execomSections.map((sec) =>
-        sec.id === id ? { ...sec, title, bgWhite, cols, size: size as "sm" | "md" | "lg" } : sec
-      ),
-    }));
-    
     const dbTitle = encodeSectionTitle(title, bgWhite, cols, size);
-    
-    const { error } = await supabase
-      .from("execom_sections")
-      .update({ title: dbTitle })
-      .eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: state.execomSections.map((sec) =>
+          sec.id === id ? { ...sec, title, bgWhite, cols, size: size as "sm" | "md" | "lg" } : sec
+        ),
+      }),
+      () => supabase.from("execom_sections").update({ title: dbTitle }).eq("id", id)
+    );
   },
 
   deleteExecomSection: async (id) => {
-    set((state) => ({
-      execomSections: state.execomSections.filter((sec) => sec.id !== id),
-    }));
-    // ON DELETE CASCADE removes execom_members rows automatically
-    const { error } = await supabase.from("execom_sections").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: state.execomSections.filter((sec) => sec.id !== id),
+      }),
+      // ON DELETE CASCADE removes execom_members rows automatically
+      () => supabase.from("execom_sections").delete().eq("id", id)
+    );
   },
 
   reorderExecomSections: async (sections, scope) => {
-    // Optimistic update
-    set((state) => ({
-      execomSections: [
-        ...state.execomSections.filter((s) => s.scope !== scope),
-        ...sections,
-      ],
-    }));
-    // Update each section's order_index in DB in parallel
-    await Promise.all(
-      sections.map((sec, index) =>
-        supabase
-          .from("execom_sections")
-          .update({ order_index: index })
-          .eq("id", sec.id)
-      )
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: [
+          ...state.execomSections.filter((s) => s.scope !== scope),
+          ...sections,
+        ],
+      }),
+      // Update each section's order_index in DB in parallel
+      () =>
+        Promise.all(
+          sections.map((sec, index) =>
+            supabase.from("execom_sections").update({ order_index: index }).eq("id", sec.id)
+          )
+        )
     );
   },
 
@@ -880,20 +945,24 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   // SETTINGS CRUD
   // ==========================================
   updateSettings: async (updates) => {
+    const previous = get().siteSettings;
     // Optimistic UI
     set((state) => ({
       siteSettings: state.siteSettings ? { ...state.siteSettings, ...updates } : { id: "social_links", instagram_url: "#", linkedin_url: "#", discord_url: "#", youtube_url: "#", ...updates }
     }));
-    
+
     const { data, error } = await supabase
       .from("site_settings")
       .upsert({ id: "social_links", ...updates, updated_at: new Date().toISOString() })
       .select();
 
-    if (error) throw error;
+    if (error) {
+      set({ siteSettings: previous });
+      throw error;
+    }
     // RLS can reject a write without an error; zero returned rows means nothing was saved
     if (!data || data.length === 0) {
-      set({ settingsLoaded: false });
+      set({ siteSettings: previous, settingsLoaded: false });
       throw new Error("Settings were not saved (permission denied). Check site_settings RLS policies.");
     }
     set({ siteSettings: data[0] as SiteSettings });
@@ -910,74 +979,89 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
 
     const nextIndex = section.members.length;
 
-    // Optimistic update
-    set((state) => ({
-      execomSections: state.execomSections.map((sec) =>
-        sec.id === sectionId
-          ? { ...sec, members: [...sec.members, { id: memberId, role }] }
-          : sec
-      ),
-    }));
-
-    const { error } = await supabase.from("execom_members").insert({
-      section_id: sectionId,
-      member_id: memberId,
-      role,
-      order_index: nextIndex,
-    });
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: state.execomSections.map((sec) =>
+          sec.id === sectionId
+            ? { ...sec, members: [...sec.members, { id: memberId, role }] }
+            : sec
+        ),
+      }),
+      () =>
+        supabase.from("execom_members").insert({
+          section_id: sectionId,
+          member_id: memberId,
+          role,
+          order_index: nextIndex,
+        })
+    );
   },
 
   updateMemberRoleInSection: async (sectionId, memberId, role) => {
-    set((state) => ({
-      execomSections: state.execomSections.map((sec) =>
-        sec.id === sectionId
-          ? {
-              ...sec,
-              members: sec.members.map((m) => (m.id === memberId ? { ...m, role } : m)),
-            }
-          : sec
-      ),
-    }));
-    const { error } = await supabase
-      .from("execom_members")
-      .update({ role })
-      .eq("section_id", sectionId)
-      .eq("member_id", memberId);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: state.execomSections.map((sec) =>
+          sec.id === sectionId
+            ? {
+                ...sec,
+                members: sec.members.map((m) => (m.id === memberId ? { ...m, role } : m)),
+              }
+            : sec
+        ),
+      }),
+      () =>
+        supabase
+          .from("execom_members")
+          .update({ role })
+          .eq("section_id", sectionId)
+          .eq("member_id", memberId)
+    );
   },
 
   removeMemberFromSection: async (sectionId, memberId) => {
-    set((state) => ({
-      execomSections: state.execomSections.map((sec) =>
-        sec.id === sectionId
-          ? { ...sec, members: sec.members.filter((m) => m.id !== memberId) }
-          : sec
-      ),
-    }));
-    const { error } = await supabase
-      .from("execom_members")
-      .delete()
-      .eq("section_id", sectionId)
-      .eq("member_id", memberId);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: state.execomSections.map((sec) =>
+          sec.id === sectionId
+            ? { ...sec, members: sec.members.filter((m) => m.id !== memberId) }
+            : sec
+        ),
+      }),
+      () =>
+        supabase
+          .from("execom_members")
+          .delete()
+          .eq("section_id", sectionId)
+          .eq("member_id", memberId)
+    );
   },
 
   reorderMembersInSection: async (sectionId, members) => {
-    set((state) => ({
-      execomSections: state.execomSections.map((sec) =>
-        sec.id === sectionId ? { ...sec, members } : sec
-      ),
-    }));
-    // Update all order_indexes in parallel
-    await Promise.all(
-      members.map((m, index) =>
-        supabase
-          .from("execom_members")
-          .update({ order_index: index })
-          .eq("section_id", sectionId)
-          .eq("member_id", m.id)
-      )
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        execomSections: state.execomSections.map((sec) =>
+          sec.id === sectionId ? { ...sec, members } : sec
+        ),
+      }),
+      // Update all order_indexes in parallel
+      () =>
+        Promise.all(
+          members.map((m, index) =>
+            supabase
+              .from("execom_members")
+              .update({ order_index: index })
+              .eq("section_id", sectionId)
+              .eq("member_id", m.id)
+          )
+        )
     );
   },
 
@@ -1012,33 +1096,36 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateMatrixItem: async (id, updates) => {
-    set((state) => ({
-      matrixItems: state.matrixItems.map((m) => (m.id === id ? { ...m, ...updates } : m)),
-    }));
-    const { error } = await supabase
-      .from("catalyst_matrix")
-      .update(updates)
-      .eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        matrixItems: state.matrixItems.map((m) => (m.id === id ? { ...m, ...updates } : m)),
+      }),
+      () => supabase.from("catalyst_matrix").update(updates).eq("id", id)
+    );
   },
 
   deleteMatrixItem: async (id) => {
-    set((state) => ({
-      matrixItems: state.matrixItems.filter((m) => m.id !== id),
-    }));
-    const { error } = await supabase.from("catalyst_matrix").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({ matrixItems: state.matrixItems.filter((m) => m.id !== id) }),
+      () => supabase.from("catalyst_matrix").delete().eq("id", id)
+    );
   },
 
   reorderMatrixItems: async (items) => {
-    set({ matrixItems: items });
-    await Promise.all(
-      items.map((m, index) =>
-        supabase
-          .from("catalyst_matrix")
-          .update({ sort_order: index })
-          .eq("id", m.id)
-      )
+    await optimistic(
+      set,
+      get,
+      () => ({ matrixItems: items }),
+      () =>
+        Promise.all(
+          items.map((m, index) =>
+            supabase.from("catalyst_matrix").update({ sort_order: index }).eq("id", m.id)
+          )
+        )
     );
   },
 
@@ -1073,33 +1160,36 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateTimelineItem: async (id, updates) => {
-    set((state) => ({
-      timelineItems: state.timelineItems.map((m) => (m.id === id ? { ...m, ...updates } : m)),
-    }));
-    const { error } = await supabase
-      .from("catalyst_timeline")
-      .update(updates)
-      .eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        timelineItems: state.timelineItems.map((m) => (m.id === id ? { ...m, ...updates } : m)),
+      }),
+      () => supabase.from("catalyst_timeline").update(updates).eq("id", id)
+    );
   },
 
   deleteTimelineItem: async (id) => {
-    set((state) => ({
-      timelineItems: state.timelineItems.filter((m) => m.id !== id),
-    }));
-    const { error } = await supabase.from("catalyst_timeline").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({ timelineItems: state.timelineItems.filter((m) => m.id !== id) }),
+      () => supabase.from("catalyst_timeline").delete().eq("id", id)
+    );
   },
 
   reorderTimelineItems: async (items) => {
-    set({ timelineItems: items });
-    await Promise.all(
-      items.map((m, index) =>
-        supabase
-          .from("catalyst_timeline")
-          .update({ sort_order: index })
-          .eq("id", m.id)
-      )
+    await optimistic(
+      set,
+      get,
+      () => ({ timelineItems: items }),
+      () =>
+        Promise.all(
+          items.map((m, index) =>
+            supabase.from("catalyst_timeline").update({ sort_order: index }).eq("id", m.id)
+          )
+        )
     );
   },
 
@@ -1134,33 +1224,36 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updateCampusStatistic: async (id, updates) => {
-    set((state) => ({
-      campusStatistics: state.campusStatistics.map((m) => (m.id === id ? { ...m, ...updates } : m)),
-    }));
-    const { error } = await supabase
-      .from("campus_statistics")
-      .update(updates)
-      .eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        campusStatistics: state.campusStatistics.map((m) => (m.id === id ? { ...m, ...updates } : m)),
+      }),
+      () => supabase.from("campus_statistics").update(updates).eq("id", id)
+    );
   },
 
   deleteCampusStatistic: async (id) => {
-    set((state) => ({
-      campusStatistics: state.campusStatistics.filter((m) => m.id !== id),
-    }));
-    const { error } = await supabase.from("campus_statistics").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({ campusStatistics: state.campusStatistics.filter((m) => m.id !== id) }),
+      () => supabase.from("campus_statistics").delete().eq("id", id)
+    );
   },
 
   reorderCampusStatistics: async (items) => {
-    set({ campusStatistics: items });
-    await Promise.all(
-      items.map((m, index) =>
-        supabase
-          .from("campus_statistics")
-          .update({ sort_order: index })
-          .eq("id", m.id)
-      )
+    await optimistic(
+      set,
+      get,
+      () => ({ campusStatistics: items }),
+      () =>
+        Promise.all(
+          items.map((m, index) =>
+            supabase.from("campus_statistics").update({ sort_order: index }).eq("id", m.id)
+          )
+        )
     );
   },
 
@@ -1195,33 +1288,36 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   },
 
   updatePioneer: async (id, updates) => {
-    set((state) => ({
-      pioneers: state.pioneers.map((m) => (m.id === id ? { ...m, ...updates } : m)),
-    }));
-    const { error } = await supabase
-      .from("pioneers")
-      .update(updates)
-      .eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({
+        pioneers: state.pioneers.map((m) => (m.id === id ? { ...m, ...updates } : m)),
+      }),
+      () => supabase.from("pioneers").update(updates).eq("id", id)
+    );
   },
 
   deletePioneer: async (id) => {
-    set((state) => ({
-      pioneers: state.pioneers.filter((m) => m.id !== id),
-    }));
-    const { error } = await supabase.from("pioneers").delete().eq("id", id);
-    if (error) throw error;
+    await optimistic(
+      set,
+      get,
+      (state) => ({ pioneers: state.pioneers.filter((m) => m.id !== id) }),
+      () => supabase.from("pioneers").delete().eq("id", id)
+    );
   },
 
   reorderPioneers: async (items) => {
-    set({ pioneers: items });
-    await Promise.all(
-      items.map((m, index) =>
-        supabase
-          .from("pioneers")
-          .update({ sort_order: index })
-          .eq("id", m.id)
-      )
+    await optimistic(
+      set,
+      get,
+      () => ({ pioneers: items }),
+      () =>
+        Promise.all(
+          items.map((m, index) =>
+            supabase.from("pioneers").update({ sort_order: index }).eq("id", m.id)
+          )
+        )
     );
   },
 

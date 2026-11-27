@@ -45,11 +45,19 @@ const isYear = (y: string) => /^\d{4}$/.test(y);
 async function getProfile(username: string): Promise<Profile | null> {
   "use cache";
   cacheLife("minutes");
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(username).toLowerCase();
+  } catch {
+    return null; // malformed escape sequence in the URL
+  }
   const supabase = createPublicClient();
+  // Usernames are stored lowercased, so exact match is enough. Avoid ILIKE:
+  // `_` and `%` in usernames/URLs would act as wildcards.
   const { data } = await supabase
     .from("members")
     .select("username, profile_year, name, photo_url, instagram, linkedin, website, history")
-    .ilike("username", decodeURIComponent(username).toLowerCase())
+    .eq("username", decoded)
     .not("profile_year", "is", null)
     .maybeSingle();
   return (data as Profile | null) ?? null;

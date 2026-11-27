@@ -14,36 +14,41 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname() || "";
   const [isLoading, setIsLoading] = React.useState(true);
+  const pathnameRef = React.useRef(pathname);
 
   React.useEffect(() => {
-    const checkAuth = async () => {
-      const { supabase } = await import("@/lib/supabaseClient");
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session && pathname !== '/admin/login') {
-        window.location.href = '/admin/login';
-      } else {
-        setIsLoading(false);
-      }
-    };
-    checkAuth();
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
+  React.useEffect(() => {
+    let cancelled = false;
     let subscription: Subscription | undefined;
-    const setupListener = async () => {
+
+    (async () => {
       const { supabase } = await import("@/lib/supabaseClient");
-      const { data } = supabase.auth.onAuthStateChange((event, session) => {
-        if (!session && pathname !== '/admin/login') {
-          window.location.href = '/admin/login';
+      if (cancelled) return;
+
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!session && pathnameRef.current !== "/admin/login") {
+          window.location.href = "/admin/login";
         }
       });
       subscription = data.subscription;
-    };
-    setupListener();
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (!session && pathnameRef.current !== "/admin/login") {
+        window.location.href = "/admin/login";
+      } else {
+        setIsLoading(false);
+      }
+    })();
 
     return () => {
-      if (subscription) subscription.unsubscribe();
+      cancelled = true;
+      subscription?.unsubscribe();
     };
-  }, [pathname]);
+  }, []);
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
