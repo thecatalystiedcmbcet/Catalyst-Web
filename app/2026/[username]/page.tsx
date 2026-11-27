@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Globe, Instagram, Linkedin } from "lucide-react";
@@ -41,6 +42,15 @@ async function getProfile(username: string): Promise<Profile | null> {
   return (data as Profile | null) ?? null;
 }
 
+// Required with Cache Components: gives the dynamic segment a static param so the
+// build can prerender it; real usernames are resolved at request time.
+export async function generateStaticParams() {
+  const supabase = createPublicClient();
+  const { data } = await supabase.from("members").select("username").not("username", "is", null);
+  const params = (data ?? []).map((m) => ({ username: m.username as string }));
+  return params.length > 0 ? params : [{ username: "dummy-profile" }];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
   const profile = await getProfile(decodeURIComponent(username));
@@ -55,6 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MemberProfilePage({ params }: Props) {
+  await connection();
   const { username } = await params;
   const profile = await getProfile(decodeURIComponent(username));
   if (!profile) notFound();
