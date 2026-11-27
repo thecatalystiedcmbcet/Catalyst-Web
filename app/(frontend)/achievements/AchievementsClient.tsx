@@ -10,39 +10,74 @@ import { Button } from "@/components/ui/button";
 
 import { getValidImageUrl } from "@/lib/utils";
 
+// Image fills the card; year + title sit on it. On hover (or tap on touch screens,
+// which have no hover) the image darkens and the full description slides up.
 const Card = ({ year, title, description, image }: { year: string | number, title: string, description: string, image: string }) => {
-  return (
-    <div className="ach-card relative flex flex-col group h-full cursor-pointer bg-[#0c0c0c] rounded-3xl border border-white/5 hover:border-white/20 hover:bg-[#111] transition-all duration-500 overflow-hidden">
-      
-      {/* Image Section */}
-      <div className="relative w-full aspect-[16/9] overflow-hidden">
-        <Image
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
-          src={getValidImageUrl(image)}
-          alt={title}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-        />
-        {/* Gradient overlay to blend image into background */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c0c] via-transparent to-transparent group-hover:from-[#111] transition-colors duration-500" />
-      </div>
+  const [open, setOpen] = useState(false);
+  // Shared "revealed" variants: real hover on pointer devices, data-open for tap/keyboard
+  const shown = "group-hover:opacity-100 group-data-[open=true]:opacity-100";
 
-      {/* Content Section */}
-      <div className="flex flex-col flex-grow px-5 sm:px-6 pb-6 pt-0 z-10 relative">
-        <div className="-mt-6 mb-3">
-           <span className="font-primary text-3xl sm:text-4xl text-white drop-shadow-2xl">
-             {year}
-           </span>
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-expanded={open}
+      aria-label={`${title}, ${year}`}
+      data-open={open}
+      onClick={() => setOpen((o) => !o)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setOpen((o) => !o);
+        }
+      }}
+      onMouseLeave={() => setOpen(false)}
+      className="ach-card group relative isolate h-full w-full aspect-[4/3] min-h-[340px] md:aspect-[16/11] cursor-pointer overflow-hidden rounded-3xl border border-white/5 bg-[#0c0c0c] outline-none transition-[border-color,box-shadow] duration-500 hover:border-white/20 hover:shadow-[0_20px_60px_-20px_rgba(255,255,255,0.15)] data-[open=true]:border-white/20 focus-visible:ring-2 focus-visible:ring-white/70"
+    >
+      {/* Background image */}
+      <Image
+        className="-z-10 object-cover transition-[transform,filter] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-110 motion-safe:group-data-[open=true]:scale-110 group-hover:blur-[2px] group-data-[open=true]:blur-[2px]"
+        src={getValidImageUrl(image)}
+        alt=""
+        fill
+        sizes="(max-width: 768px) 100vw, 50vw"
+      />
+
+      {/* Resting gradient keeps year + title readable */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/45 to-transparent" />
+      {/* Darker veil that fades in behind the full description */}
+      <div className={`absolute inset-0 -z-10 bg-black/75 opacity-0 transition-opacity duration-500 ${shown}`} />
+
+      {/* Content */}
+      <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
+        <div className="flex min-h-0 flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+          <span className="font-primary text-3xl sm:text-4xl text-white drop-shadow-2xl leading-none">
+            {year}
+          </span>
+
+          <h3 className="mt-3 font-secondary text-base sm:text-xl font-semibold text-white leading-snug">
+            {title}
+          </h3>
+
+          {/* Height animates 0fr -> 1fr so the description grows open smoothly */}
+          <div className="grid min-h-0 grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grid-rows-[1fr] group-data-[open=true]:grid-rows-[1fr]">
+            <div className="min-h-0 overflow-hidden group-hover:overflow-y-auto group-data-[open=true]:overflow-y-auto [scrollbar-width:thin]">
+              <p
+                className={`pt-3 pr-1 font-secondary text-xs sm:text-sm leading-relaxed text-zinc-200 whitespace-pre-line opacity-0 transition-[opacity,transform] duration-500 delay-100 motion-safe:translate-y-3 motion-safe:group-hover:translate-y-0 motion-safe:group-data-[open=true]:translate-y-0 ${shown}`}
+              >
+                {description}
+              </p>
+            </div>
+          </div>
+
+          {/* Hint that fades out once the description is open */}
+          <span className="mt-3 inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-secondary font-semibold uppercase tracking-[0.2em] text-white/60 transition-opacity duration-300 group-hover:opacity-0 group-data-[open=true]:opacity-0">
+            <span className="hidden [@media(hover:hover)]:inline">Hover</span>
+            <span className="[@media(hover:hover)]:hidden">Tap</span>
+            to read more
+          </span>
         </div>
-        
-        <h3 className="font-secondary text-base sm:text-lg font-semibold mb-2 text-white leading-snug group-hover:text-zinc-200 transition-colors">
-          {title}
-        </h3>
-        <p className="font-secondary text-xs sm:text-sm font-normal text-zinc-400 leading-relaxed line-clamp-3">
-          {description}
-        </p>
       </div>
-      
     </div>
   );
 };

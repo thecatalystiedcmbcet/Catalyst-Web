@@ -11,7 +11,8 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  CalendarCheck
+  CalendarCheck,
+  BookOpen
 } from "lucide-react";
 import { getValidImageUrl } from "@/lib/utils";
 
@@ -269,10 +270,11 @@ export default function EventClientPage({ event }: EventClientPageProps) {
             event.registrationUrl && (
               <a
                 href={event.registrationUrl}
-                className="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 px-5 py-3 rounded-md text-xs font-semibold text-zinc-300 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 bg-white text-black px-6 py-3.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-zinc-200 shadow-md group"
               >
-                <Copy className="w-4 h-4" />
+                <BookOpen className="h-4 w-4" />
                 <span>After Diaries</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             )
           ) : (
