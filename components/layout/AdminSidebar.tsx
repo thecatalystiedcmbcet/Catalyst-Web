@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import UsageStatus from "@/components/features/admin/UsageStatus";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -15,6 +16,7 @@ import {
   BarChart,
   Rocket,
   BadgeCheck,
+  ScrollText,
 } from "lucide-react";
 
 import {
@@ -94,6 +96,11 @@ const navItems = [
     url: "/admin/certificates",
     icon: BadgeCheck,
   },
+  {
+    title: "Release Notes",
+    url: "/admin/changelog",
+    icon: ScrollText,
+  },
 ];
 
 export function AdminSidebar() {
@@ -161,6 +168,7 @@ export function AdminSidebar() {
 
       {/* Footer / Utilities */}
       <SidebarFooter className="border-t border-white/5 p-2">
+        <UsageStatus />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

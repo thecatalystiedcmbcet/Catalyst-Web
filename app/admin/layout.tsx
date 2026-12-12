@@ -86,6 +86,8 @@ export default function AdminLayout({
     sectionLabel = "Timeline";
   } else if (pathname.includes("/admin/pioneers")) {
     sectionLabel = "Our Pioneers";
+  } else if (pathname.includes("/admin/changelog")) {
+    sectionLabel = "Release Notes";
   }
 
   return (
