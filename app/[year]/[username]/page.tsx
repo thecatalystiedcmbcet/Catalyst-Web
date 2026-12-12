@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Image from "next/image";
 import { Globe, Instagram, Linkedin } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -234,9 +235,12 @@ export default async function MemberProfilePage({ params }: Props) {
         <div className="pf-main flex w-full max-w-6xl flex-col items-center md:flex-row md:items-start md:justify-center">
           <div className="pf-left flex flex-col items-center">
             {profile.photo_url && (
-              <img
+              <Image
                 src={profile.photo_url}
                 alt={profile.name}
+                width={640}
+                height={640}
+                sizes="320px"
                 className="pf-photo aspect-square bg-white object-contain object-bottom grayscale"
               />
             )}

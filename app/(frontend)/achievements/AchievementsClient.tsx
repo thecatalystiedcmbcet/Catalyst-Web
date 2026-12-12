@@ -318,10 +318,12 @@ export default function AchievementsClient({
                 {/* Fading gradient top for smooth blend on mobile */}
                 <div className="lg:hidden absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0a0a0c] to-transparent z-10" />
                 
-                <img 
-                  src={getValidImageUrl(currentFeatured.cover_image || currentFeatured.image || "/agni.png")} 
-                  alt={currentFeatured.title} 
-                  className="absolute inset-0 w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-90 group-hover:scale-102 transition-all duration-700 ease-out"
+                <Image
+                  src={getValidImageUrl(currentFeatured.cover_image || currentFeatured.image || "/agni.png")}
+                  alt={currentFeatured.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                  className="object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-90 group-hover:scale-102 transition-all duration-700 ease-out"
                 />
 
                 {/* Carousel Navigation Buttons */}

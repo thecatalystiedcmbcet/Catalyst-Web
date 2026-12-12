@@ -1,6 +1,7 @@
 "use client";
 import React, { useRef, useEffect, useState } from "react";
 import localFont from "next/font/local";
+import Image from "next/image";
 import WatermarkHeader from "@/components/home/WatermarkHeader";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
@@ -181,10 +182,12 @@ export default function MuLearnAchievementsClient({
             <div className="w-full lg:w-[55%] h-64 sm:h-72 lg:h-auto min-h-[260px] lg:min-h-[340px] relative bg-[#0a0a0c] overflow-hidden">
               <div className="hidden lg:block absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#0a0a0c] via-[#0a0a0c]/85 to-transparent z-10" />
               <div className="lg:hidden absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0a0a0c] to-transparent z-10" />
-              <img
+              <Image
                 src={currentFeatured.cover_image || currentFeatured.image || "/agni.png"}
                 alt={currentFeatured.title}
-                className="absolute inset-0 w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-90 group-hover:scale-102 transition-all duration-700 ease-out"
+                fill
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className="object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-90 group-hover:scale-102 transition-all duration-700 ease-out"
               />
 
               {/* Carousel Navigation Buttons */}
