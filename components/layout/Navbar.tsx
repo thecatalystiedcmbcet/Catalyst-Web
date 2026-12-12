@@ -118,7 +118,7 @@ const Navbar = () => {
               <div className={`${active ? "scale-100" : "scale-0 group-hover:scale-100"} transition-transform duration-300 ease-in-out origin-left h-[1px] w-full bg-white mt-1`}></div>
 
               {link.subLinks && (
-                <div className="absolute top-full left-0 pt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 transform translate-y-2 group-hover:translate-y-0">
+                <div className={`absolute top-full ${index === navLinks.length - 1 ? "right-0" : "left-0"} pt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 transform translate-y-2 group-hover:translate-y-0`}>
                   <div className="bg-black/95 border border-white/20 rounded-xl overflow-hidden flex flex-col py-2 backdrop-blur-md shadow-2xl">
                     {link.subLinks.map((subLink, subIndex) => (
                       <Link
