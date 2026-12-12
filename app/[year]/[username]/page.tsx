@@ -87,7 +87,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const history = profile.history ?? [];
   const role = history[history.length - 1]?.title;
   return {
-    title: `${profile.name} | Catalyst`,
+    title: profile.name,
     description: role ? `${profile.name} — ${role}` : profile.name,
     robots: { index: false },
   };

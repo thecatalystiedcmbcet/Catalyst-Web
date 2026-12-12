@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import CertificateFormClient from "./CertificateFormClient";
 
 export const metadata: Metadata = {
-  title: "Claim Activity Points | Catalyst",
+  title: "Claim Activity Points",
   description: "Request an activity point certificate based on your µLearn karma and rank.",
   alternates: {
     canonical: "/certificate",

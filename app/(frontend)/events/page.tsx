@@ -8,7 +8,7 @@ import NowHappening from "@/components/home/NowHappening";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Events | Catalyst",
+  title: "Events",
   description: "Discover upcoming workshops, hackathons, speaker sessions, and past events hosted by Catalyst MBCET IEDC.",
   alternates: {
     canonical: "/events",

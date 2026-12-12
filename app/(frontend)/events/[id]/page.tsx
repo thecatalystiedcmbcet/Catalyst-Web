@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event) return { title: "Event Not Found" };
 
   return {
-    title: `${event.title} | Catalyst`,
+    title: event.title,
     description: event.description?.substring(0, 160) || "Event on Catalyst platform",
     openGraph: {
       title: `${event.title} | Catalyst`,

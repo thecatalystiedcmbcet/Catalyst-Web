@@ -1,4 +1,5 @@
 import { create, type StoreApi } from "zustand";
+import { processImageForUpload } from "@/lib/imageProcessing";
 import { supabase } from "./supabaseClient";
 
 // ==========================================
@@ -638,12 +639,13 @@ export const useAdminStore = create<AdminState>()((set, get) => ({
   // FILE UPLOAD HELPER
   // ==========================================
 
+  // Images are converted to compressed WebP in the browser first (see lib/imageProcessing.ts).
   uploadFile: async (file: File, folder: string): Promise<string> => {
-    const ext = file.name.split(".").pop();
+    const { blob, ext, contentType } = await processImageForUpload(file);
     const filename = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
     const { data, error } = await supabase.storage
       .from("image")
-      .upload(filename, file, { upsert: false, cacheControl: "31536000" });
+      .upload(filename, blob, { upsert: false, cacheControl: "31536000", contentType });
     if (error) throw error;
     const { data: urlData } = supabase.storage
       .from("image")

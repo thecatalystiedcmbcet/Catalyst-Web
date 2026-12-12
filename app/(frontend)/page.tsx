@@ -15,7 +15,7 @@ const Connect = dynamic(() => import("@/components/home/Connect"));
 const FamilyText = dynamic(() => import("@/components/home/FamilyText"));
 
 export const metadata: Metadata = {
-  title: "Home | Catalyst",
+  title: "Home",
   description:
     "Catalyst — the Innovation and Entrepreneurship Development Centre of Mar Baselios College of Engineering and Technology. Explore events, achievements, and statistics.",
   alternates: {

@@ -13,7 +13,7 @@ import { getValidImageUrl } from "@/lib/utils";
 // Image fills the card; year, title and a 3-line preview of the description sit on it.
 // On hover (mouse) or tap/Enter (touch, keyboard) the image darkens and the description
 // smoothly grows to its full length; it collapses back to the 3-line preview afterwards.
-const Card = ({ year, title, description, image }: { year: string | number, title: string, description: string, image: string }) => {
+export const Card = ({ year, title, description, image }: { year: string | number, title: string, description: string, image: string }) => {
   const [open, setOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);

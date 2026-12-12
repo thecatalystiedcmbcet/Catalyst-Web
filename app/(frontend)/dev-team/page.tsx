@@ -18,7 +18,7 @@ interface RawSection {
 }
 
 export const metadata: Metadata = {
-  title: "Dev Team | Catalyst",
+  title: "Dev Team",
   description: "Meet the developers, designers, and creators who built and maintain the Catalyst Web platform at MBCET.",
   alternates: {
     canonical: "/dev-team",

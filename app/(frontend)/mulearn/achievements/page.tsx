@@ -16,7 +16,7 @@ interface AchievementRecord {
 }
 
 export const metadata: Metadata = {
-  title: "μLearn Achievements | Catalyst",
+  title: "μLearn Achievements",
   description: "Explore the GTech μLearn student achievements, milestones, and awards of MBCET campus chapter.",
   alternates: {
     canonical: "/mulearn/achievements",

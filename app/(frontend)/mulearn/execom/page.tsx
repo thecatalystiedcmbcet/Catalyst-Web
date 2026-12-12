@@ -29,7 +29,7 @@ interface ExecomSection {
 type RawSection = Omit<ExecomSection, "bgWhite" | "cols" | "size">;
 
 export const metadata: Metadata = {
-  title: "μLearn Workforce | Catalyst",
+  title: "μLearn Workforce",
   description: "Meet the student workforce and Executive Committee leading GTech μLearn MBCET chapter.",
   alternates: {
     canonical: "/mulearn/execom",

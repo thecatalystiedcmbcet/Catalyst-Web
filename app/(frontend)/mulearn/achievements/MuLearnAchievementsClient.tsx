@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/app/(frontend)/achievements/AchievementsClient";
 
 const enigma = localFont({
   src: "../../../../public/fonts/MonumentExtended-Ultrabold.otf",
@@ -30,49 +31,6 @@ interface AchievementRecord {
   image?: string;
   organisation?: string;
 }
-
-const Card = ({
-  year,
-  title,
-  description,
-  image,
-}: {
-  year: number | string;
-  title: string;
-  description: string;
-  image: string;
-}) => {
-  return (
-    <div className="mu-ach-card relative flex flex-col group h-full cursor-pointer bg-[#0c0c0c] rounded-3xl border border-white/5 hover:border-white/20 hover:bg-[#111] transition-all duration-500 overflow-hidden">
-      {/* Image Section */}
-      <div className="relative w-full aspect-[16/9] overflow-hidden">
-        <img
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          src={image}
-          alt={title}
-        />
-        {/* Gradient overlay to blend image into background */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c0c] via-transparent to-transparent group-hover:from-[#111] transition-colors duration-500" />
-      </div>
-
-      {/* Content Section */}
-      <div className="flex flex-col flex-grow px-5 sm:px-6 pb-6 pt-0 z-10 relative">
-        <div className="-mt-6 mb-3">
-          <span className={`${enigma.className} text-3xl sm:text-4xl text-white drop-shadow-2xl`}>
-            {year}
-          </span>
-        </div>
-
-        <h3 className={`${poppins.className} text-base sm:text-lg font-semibold mb-2 text-white leading-snug group-hover:text-zinc-200 transition-colors`}>
-          {title}
-        </h3>
-        <p className={`${poppins.className} text-xs sm:text-sm font-normal text-zinc-400 leading-relaxed line-clamp-3`}>
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-};
 
 const renderTitle = (title: string) => {
   if (!title) return "";
@@ -158,10 +116,10 @@ export default function MuLearnAchievementsClient({
       );
     }
 
-    const hasCards = container.current?.querySelector(".mu-ach-card");
+    const hasCards = container.current?.querySelector(".ach-card");
     if (hasCards) {
       tl.fromTo(
-        ".mu-ach-card",
+        ".ach-card",
         { y: 40, opacity: 0, scale: 0.98 },
         { y: 0, opacity: 1, scale: 1, duration: 1, ease: "power3.out", stagger: 0.15 },
         "-=0.4"

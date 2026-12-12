@@ -10,7 +10,7 @@ const enigma = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Gallery | Catalyst",
+  title: "Gallery",
   description: "Explore the visual gallery of events, workshops, milestones, and achievements organized by Catalyst MBCET IEDC.",
   alternates: {
     canonical: "/gallery",

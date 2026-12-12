@@ -19,7 +19,7 @@ interface RawSection {
 }
 
 export const metadata: Metadata = {
-  title: "Execom | Catalyst",
+  title: "Execom",
   description: "Meet the Executive Committee workforce leading the Catalyst Innovation and Entrepreneurship Development Centre at MBCET.",
   alternates: {
     canonical: "/execom",

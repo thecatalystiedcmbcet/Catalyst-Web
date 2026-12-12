@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import AchievementsClient from "./AchievementsClient";
 
 export const metadata: Metadata = {
-  title: "Achievements | Catalyst",
+  title: "Achievements",
   description: "Explore the awards, achievements, milestones, and startup successes of Catalyst MBCET IEDC.",
   alternates: {
     canonical: "/achievements",

@@ -3,9 +3,10 @@ import { Metadata } from "next";
 import CampusStatistics from "@/components/CampusStatistics";
 import DiscordSection from "@/components/DiscordSection";
 import localFont from "next/font/local";
+import { getSocialLinks } from "@/lib/socialLinks";
 
 export const metadata: Metadata = {
-  title: "μLearn | Catalyst",
+  title: "μLearn",
   description: "GTech μLearn MBCET campus chapter. Explore peer-to-peer micro-learning, rankings, events, and workforce achievements.",
   alternates: {
     canonical: "/mulearn",
@@ -35,7 +36,8 @@ const poppinsFont = localFont({
 import Image from "next/image";
 
 
-const MuLearn = () => {
+const MuLearn = async () => {
+  const { discord_url } = await getSocialLinks();
 
 
   return (
@@ -64,9 +66,14 @@ const MuLearn = () => {
         <div data-parallax="0.1" className="flex flex-col items-center z-10 w-full px-4 text-center mt-auto">
           {/* Action Buttons */}
           <div className="flex flex-wrap justify-center gap-4 mb-6">
-            <button className={`px-8 py-2.5 rounded-full border border-white/20 bg-[#1a1a1a]/80 backdrop-blur-md text-white ${poppinsFont.className} text-sm font-medium hover:bg-white/20 transition-all cursor-pointer`}>
+            <a
+              href="https://mulearn.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`px-8 py-2.5 rounded-full border border-white/20 bg-[#1a1a1a]/80 backdrop-blur-md text-white ${poppinsFont.className} text-sm font-medium hover:bg-white/20 transition-all cursor-pointer`}
+            >
               Join μLearn
-            </button>
+            </a>
           </div>
 
           <h1 className={`text-[32px] md:text-[50px] ${monumentFont.className} font-normal leading-none tracking-normal text-white uppercase drop-shadow-2xl`}>
@@ -88,7 +95,7 @@ const MuLearn = () => {
       <CampusStatistics />
 
       {/* Discord Section */}
-      <DiscordSection />
+      <DiscordSection discordUrl={discord_url} />
     </div>
   );
 };
