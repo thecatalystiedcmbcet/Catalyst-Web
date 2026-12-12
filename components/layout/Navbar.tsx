@@ -29,8 +29,14 @@ const ALL_NAV_LINKS: NavLink[] = [
       { page: "Achievements", path: "/mulearn/achievements" },
     ],
   },
-  { page: "Gallery", path: "/gallery" },
-  { page: "Web Team", path: "/dev-team" },
+  {
+    page: "More",
+    path: "", // no page of its own: hover/click only opens the dropdown
+    subLinks: [
+      { page: "Web Team", path: "/dev-team" },
+      { page: "Gallery", path: "/gallery" },
+    ],
+  },
   // Admin-only for now
   // Hidden for now; page still reachable at /certificate. Uncomment to restore.
   // { page: "Certificate", path: "/certificate", adminOnly: true },
@@ -85,17 +91,24 @@ const Navbar = () => {
 
       <div className="gap-12 hidden lg:flex">
         {navLinks.map((link, index) => {
-          const active = isNavActive(link.path, pathname);
+          const active = link.path
+            ? isNavActive(link.path, pathname)
+            : !!link.subLinks?.some((sub) => isNavActive(sub.path, pathname));
+          const labelClass = `text-sm font-secondary font-light text-white transition-opacity duration-300 ${active ? "opacity-100" : "opacity-70 group-hover:opacity-100"}`;
           return (
             <div key={index} className="relative w-fit group py-2">
               <div className="flex items-center gap-1 cursor-pointer">
-                <Link
-                  className={`text-sm font-secondary font-light text-white transition-opacity duration-300 ${active ? "opacity-100" : "opacity-70 group-hover:opacity-100"}`}
-                  href={link.path}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {link.page === "µLearn" ? <MuLearnLabel text={link.page} /> : link.page}
-                </Link>
+                {link.path ? (
+                  <Link
+                    className={labelClass}
+                    href={link.path}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {link.page === "µLearn" ? <MuLearnLabel text={link.page} /> : link.page}
+                  </Link>
+                ) : (
+                  <span className={labelClass}>{link.page}</span>
+                )}
                 {link.subLinks && (
                   <svg className="w-4 h-4 text-white transition-transform duration-300 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

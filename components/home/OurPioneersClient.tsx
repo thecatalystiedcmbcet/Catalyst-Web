@@ -67,7 +67,7 @@ const OurPioneersClient = ({ pioneers }: OurPioneersClientProps) => {
         OUR PIONEERS
       </h1>
       <p className={`pioneer-desc text-left ${poppins.className} mb-10 leading-relaxed md:text-lg sm:text-lg text-gray-300 max-w-5xl`}>
-        Catalyst is a hub of activity, where ideas are sparked and brought to life. Our events calendar is packed with opportunities for students to learn, collaborate, and grow. We believe that learning shouldn&apos;t be confined to the classroom. Our events offer a unique learning experience that goes beyond textbooks.
+        Catalyst IEDC serves as a launchpad for aspiring entrepreneurs, transforming innovative ideas into impactful ventures. Through mentorship, resources, incubation support, and a thriving innovation ecosystem, we empower student founders to take their ideas beyond the drawing board.
       </p>
       
       <div className="pioneer-grid relative w-full overflow-hidden whitespace-nowrap py-4">

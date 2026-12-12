@@ -24,8 +24,14 @@ const ALL_LINKS = [
       { page: "Achievements", path: "/mulearn/achievements" },
     ]
   },
-  { page: "Gallery", path: "/gallery" },
-  { page: "Web Team", path: "/dev-team" },
+  {
+    page: "More",
+    path: "", // no page of its own: tapping toggles the submenu
+    subLinks: [
+      { page: "Web Team", path: "/dev-team" },
+      { page: "Gallery", path: "/gallery" },
+    ]
+  },
   // Admin-only for now
   // Hidden for now; page still reachable at /certificate. Uncomment to restore.
   // { page: "Certificate", path: "/certificate", adminOnly: true },
@@ -105,15 +111,12 @@ const MobileMenu = () => {
       </button>
 
       {/* Menu Links */}
-      {links.map((link, index) => (
-        <div key={index} className="flex flex-col">
-          <div className="flex items-center justify-between z-10 w-full max-w-[280px]">
-            <Link
-              href={link.path}
-              onClick={toggleNavbar}
-              aria-current={isNavActive(link.path, pathname) ? "page" : undefined}
-              className={`
-                ${isNavActive(link.path, pathname) ? "opacity-100" : "opacity-60"}
+      {links.map((link, index) => {
+        const active = link.path
+          ? isNavActive(link.path, pathname)
+          : !!link.subLinks?.some((sub) => isNavActive(sub.path, pathname));
+        const labelClasses = `
+                ${active ? "opacity-100" : "opacity-60"}
                 relative
                 text-4xl
                 text-white
@@ -125,13 +128,36 @@ const MobileMenu = () => {
                 duration-300
                 hover:translate-x-4
                 hover:opacity-80
-              `}
-            >
-              {isNavActive(link.path, pathname) && (
-                <span aria-hidden className="absolute -left-5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white" />
-              )}
-              {link.page === "µLearn" ? <MuLearnLabel text={link.page} /> : link.page}
-            </Link>
+              `;
+        const labelContent = (
+          <>
+            {active && (
+              <span aria-hidden className="absolute -left-5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white" />
+            )}
+            {link.page === "µLearn" ? <MuLearnLabel text={link.page} /> : link.page}
+          </>
+        );
+        return (
+        <div key={index} className="flex flex-col">
+          <div className="flex items-center justify-between z-10 w-full max-w-[280px]">
+            {link.path ? (
+              <Link
+                href={link.path}
+                onClick={toggleNavbar}
+                aria-current={active ? "page" : undefined}
+                className={labelClasses}
+              >
+                {labelContent}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSubmenuToggle(link.page)}
+                className={`${labelClasses} text-left cursor-pointer focus:outline-none`}
+              >
+                {labelContent}
+              </button>
+            )}
 
             {link.subLinks && (
               <button
@@ -166,7 +192,8 @@ const MobileMenu = () => {
             </div>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
